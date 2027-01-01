@@ -380,14 +380,23 @@
       aboutEl.innerHTML = paragraphs.map((txt) => `<p>${escapeHtml(txt)}</p>`).join("");
     }
 
+    const focusIcons = [
+      `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="12" x="3" y="4" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>`,
+      `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>`,
+      `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>`
+    ];
+
     const focusEl = document.getElementById("focus-list");
     if (focusEl && Array.isArray(p.focusItems) && p.focusItems.length > 0) {
       focusEl.innerHTML = p.focusItems
         .map(
-          (item) => `
-          <div>
-            <p class="focus-item-title">${escapeHtml(item.key)}</p>
-            <p class="focus-item-desc">${escapeHtml(item.value)}</p>
+          (item, i) => `
+          <div class="focus-card">
+            <span class="focus-icon" aria-hidden="true">${focusIcons[i % focusIcons.length]}</span>
+            <div>
+              <p class="focus-item-title">${escapeHtml(item.key)}</p>
+              <p class="focus-item-desc">${escapeHtml(item.value)}</p>
+            </div>
           </div>`
         )
         .join("");
@@ -395,7 +404,7 @@
   }
 
   /* ------------------------------------------------------------------
-     Render Experience, Education & Certifications
+     Render Experience, Education & Certifications (Visual Timelines)
   ------------------------------------------------------------------ */
   function getInitials(text) {
     const words = String(text || "AD")
@@ -414,12 +423,15 @@
     container.innerHTML = (DATA.experience || [])
       .map(
         (item) => `
-      <article class="exp-item">
+      <article class="timeline-entry">
+        <span class="timeline-dot" aria-hidden="true"></span>
         <div class="exp-logo" aria-hidden="true">${escapeHtml(getInitials(item.organization || item.role))}</div>
         <div>
-          <h3 class="exp-role">${escapeHtml(item.role)}</h3>
+          <div class="timeline-head">
+            <h3 class="exp-role">${escapeHtml(item.role)}</h3>
+            <span class="timeline-period-pill">${escapeHtml(item.period)}</span>
+          </div>
           <p class="exp-org">${escapeHtml(item.organization)}</p>
-          <p class="exp-period">${escapeHtml(item.period)}</p>
           <p class="exp-desc">${escapeHtml(item.description)}</p>
           ${
             Array.isArray(item.tags) && item.tags.length > 0
@@ -438,12 +450,15 @@
       eduEl.innerHTML = (DATA.education || [])
         .map(
           (item) => `
-        <article class="exp-item">
+        <article class="timeline-entry">
+          <span class="timeline-dot" aria-hidden="true"></span>
           <div class="exp-logo" aria-hidden="true">${escapeHtml(getInitials(item.institution || item.degree))}</div>
           <div>
-            <h3 class="exp-role">${escapeHtml(item.institution)}</h3>
+            <div class="timeline-head">
+              <h3 class="exp-role">${escapeHtml(item.institution)}</h3>
+              <span class="timeline-period-pill">${escapeHtml(item.period)}</span>
+            </div>
             <p class="exp-org">${escapeHtml(item.degree)}</p>
-            <p class="exp-period">${escapeHtml(item.period)}</p>
             ${item.details ? `<p class="exp-desc">${escapeHtml(item.details)}</p>` : ""}
           </div>
         </article>`

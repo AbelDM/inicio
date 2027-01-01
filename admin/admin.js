@@ -455,7 +455,11 @@
         reader.readAsDataURL(file);
       });
 
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      const role = roleSelect?.value || "none";
+      const extMatch = file.name.match(/(\.[a-zA-Z0-9]+)$/);
+      const ext = extMatch ? extMatch[1].toLowerCase() : "";
+      const baseClean = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 36);
+      const safeName = role === "banner" ? `portada${ext || ".png"}` : role === "avatar" ? `avatar${ext || ".png"}` : `${baseClean || "archivo"}${ext}`;
       const assetPath = `assets/${safeName}`;
 
       let existingSha = null;
@@ -477,7 +481,6 @@
         })
       });
 
-      const role = roleSelect?.value || "none";
       if (role === "banner") {
         state.profile.bannerUrl = assetPath;
         document.getElementById("f-banner").value = assetPath;
