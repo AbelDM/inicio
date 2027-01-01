@@ -476,17 +476,22 @@
         state.profile.cvUrl = assetPath;
         document.getElementById("f-cv").value = assetPath;
         markDirty(true);
+        await publishToGitHub();
       } else if (role === "avatar") {
         state.profile.avatarUrl = assetPath;
         document.getElementById("f-avatar").value = assetPath;
         markDirty(true);
+        await publishToGitHub();
       }
 
       if (resultEl) {
         resultEl.hidden = false;
-        resultEl.textContent = `✓ Subido a ${assetPath}. ${role !== "none" ? 'Haz clic en "Guardar y Publicar" para aplicarlo en tu perfil.' : ""}`;
+        resultEl.textContent =
+          role !== "none"
+            ? `✓ Subido a ${assetPath} y publicado automáticamente en tu perfil. GitHub Pages actualizará el sitio en ~1 minuto.`
+            : `✓ Subido a ${assetPath}.`;
       }
-      showToast("Archivo subido correctamente a GitHub");
+      showToast(role !== "none" ? "Archivo subido y publicado en tu sitio" : "Archivo subido correctamente a GitHub");
     } catch (err) {
       showToast(`Error al subir: ${err.message}`);
     } finally {
