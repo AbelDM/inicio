@@ -118,6 +118,23 @@
     if (roleEl && p.role) roleEl.textContent = p.role;
     if (locEl && p.location) locEl.textContent = p.location;
     if (avatarEl && p.avatarUrl) avatarEl.src = p.avatarUrl;
+
+    const bannerBox = document.getElementById("profile-banner");
+    const bannerImg = document.getElementById("profile-banner-img");
+    const bannerCaption = document.getElementById("banner-caption");
+    const hasBanner = Boolean(p.bannerUrl && p.bannerUrl.trim());
+    if (bannerImg && bannerBox) {
+      if (hasBanner) {
+        bannerImg.src = p.bannerUrl.trim();
+        bannerImg.hidden = false;
+        bannerBox.classList.add("has-image");
+        if (bannerCaption) bannerCaption.hidden = true;
+      } else {
+        bannerImg.hidden = true;
+        bannerBox.classList.remove("has-image");
+        if (bannerCaption) bannerCaption.hidden = false;
+      }
+    }
     if (statPlugins && p.pluginsCount) statPlugins.textContent = p.pluginsCount;
     if (sidePlugins && p.pluginsCount) sidePlugins.textContent = p.pluginsCount;
     if (sideGhUser) sideGhUser.textContent = `@${GITHUB_USER}`;
@@ -222,6 +239,58 @@
       </article>`
       )
       .join("");
+  }
+
+  /* ------------------------------------------------------------------
+     Render Education + Licenses & Certifications
+  ------------------------------------------------------------------ */
+  function renderEducationAndCertifications() {
+    const eduEl = document.getElementById("education-list");
+    if (eduEl) {
+      const items = DATA.education || [];
+      eduEl.innerHTML = items
+        .map(
+          (item) => `
+        <article class="exp-item">
+          <div class="exp-logo" aria-hidden="true">${escapeHtml(getInitials(item.institution || item.degree))}</div>
+          <div>
+            <h3 class="exp-role">${escapeHtml(item.institution)}</h3>
+            <p class="exp-org">${escapeHtml(item.degree)}</p>
+            <p class="exp-period">${escapeHtml(item.period)}</p>
+            ${item.details ? `<p class="exp-desc">${escapeHtml(item.details)}</p>` : ""}
+          </div>
+        </article>`
+        )
+        .join("");
+    }
+
+    const certEl = document.getElementById("certifications-grid");
+    if (certEl) {
+      const certs = DATA.certifications || [];
+      certEl.innerHTML = certs
+        .map((cert) => {
+          const hasUrl = cert.credentialUrl && cert.credentialUrl.startsWith("http");
+          return `
+          <article class="cert-item">
+            <span class="cert-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </span>
+            <div style="min-width:0;">
+              <h4 class="cert-name">${escapeHtml(cert.name)}</h4>
+              <p class="cert-issuer">${escapeHtml(cert.issuer || "Certificación")}</p>
+              <div class="cert-meta">
+                ${cert.date ? `<span>${escapeHtml(cert.date)}</span>` : ""}
+                ${
+                  hasUrl
+                    ? `<a class="project-link" href="${escapeHtml(cert.credentialUrl)}" target="_blank" rel="noopener noreferrer">Mostrar credencial ↗</a>`
+                    : ""
+                }
+              </div>
+            </div>
+          </article>`;
+        })
+        .join("");
+    }
   }
 
   /* ------------------------------------------------------------------
@@ -586,6 +655,7 @@
     await loadPortfolioJson();
     renderProfileAndAbout();
     renderExperience();
+    renderEducationAndCertifications();
     renderSkills();
     renderLanguageBreakdown(allRepos);
     renderProjects();

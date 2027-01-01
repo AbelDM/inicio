@@ -173,6 +173,7 @@
     document.getElementById("f-linkedin").value = p.linkedinUrl || "";
     document.getElementById("f-github-user").value = state.githubUsername || "AbelDM";
     document.getElementById("f-avatar").value = p.avatarUrl || "";
+    document.getElementById("f-banner").value = p.bannerUrl || "";
     document.getElementById("f-cv").value = p.cvUrl || "";
     document.getElementById("f-plugins").value = p.pluginsCount || "20+";
     document.getElementById("f-open-work").checked = p.openToWork !== false;
@@ -195,6 +196,7 @@
     state.githubUsername = document.getElementById("f-github-user").value.trim() || "AbelDM";
     state.profile.githubUrl = `https://github.com/${state.githubUsername}`;
     state.profile.avatarUrl = document.getElementById("f-avatar").value.trim();
+    state.profile.bannerUrl = document.getElementById("f-banner").value.trim();
     state.profile.cvUrl = document.getElementById("f-cv").value.trim();
     state.profile.pluginsCount = document.getElementById("f-plugins").value.trim();
     state.profile.openToWork = document.getElementById("f-open-work").checked;
@@ -472,7 +474,12 @@
       });
 
       const role = roleSelect?.value || "none";
-      if (role === "cv") {
+      if (role === "banner") {
+        state.profile.bannerUrl = assetPath;
+        document.getElementById("f-banner").value = assetPath;
+        markDirty(true);
+        await publishToGitHub();
+      } else if (role === "cv") {
         state.profile.cvUrl = assetPath;
         document.getElementById("f-cv").value = assetPath;
         markDirty(true);
@@ -496,9 +503,127 @@
       showToast(`Error al subir: ${err.message}`);
     } finally {
       uploadBtn.disabled = false;
-      uploadBtn.textContent = "Subir archivo a GitHub";
+      uploadBtn.textContent = "Subir y Publicar en GitHub";
     }
   });
+
+  function renderEducationEditor() {
+    const list = document.getElementById("education-editor-list");
+    if (!list) return;
+    state.education = state.education || [];
+
+    if (state.education.length === 0) {
+      list.innerHTML = `<div class="empty-state">No hay formación académica registrada. Haz clic en "+ Agregar educación".</div>`;
+      return;
+    }
+
+    list.innerHTML = state.education
+      .map(
+        (edu, i) => `
+      <div class="editor-card" data-edu-idx="${i}">
+        <div class="editor-card-head">
+          <span class="editor-card-title">${escapeAttr(edu.institution || "Nueva institución")}</span>
+          <button class="btn-danger-ghost" type="button" data-del-edu="${i}">Eliminar</button>
+        </div>
+        <div class="field-grid">
+          <div class="form-group">
+            <label class="form-label">Institución / Universidad</label>
+            <input class="form-input" data-efield="institution" value="${escapeAttr(edu.institution)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Título / Carrera</label>
+            <input class="form-input" data-efield="degree" value="${escapeAttr(edu.degree)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Periodo / Año de egreso</label>
+            <input class="form-input mono" data-efield="period" value="${escapeAttr(edu.period)}" placeholder="Egreso: 2022 · Graduado" />
+          </div>
+          <div class="form-group field-full">
+            <label class="form-label">Detalles (opcional)</label>
+            <textarea class="form-textarea" rows="2" data-efield="details">${escapeAttr(edu.details)}</textarea>
+          </div>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    list.querySelectorAll(".editor-card").forEach((card) => {
+      const idx = Number(card.dataset.eduIdx);
+      card.querySelectorAll("[data-efield]").forEach((input) => {
+        input.addEventListener("input", () => {
+          state.education[idx][input.dataset.efield] = input.value;
+          markDirty(true);
+        });
+      });
+    });
+
+    list.querySelectorAll("[data-del-edu]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.education.splice(Number(btn.dataset.delEdu), 1);
+        markDirty(true);
+        renderEducationEditor();
+      });
+    });
+  }
+
+  function renderCertsEditor() {
+    const list = document.getElementById("certs-editor-list");
+    if (!list) return;
+    state.certifications = state.certifications || [];
+
+    if (state.certifications.length === 0) {
+      list.innerHTML = `<div class="empty-state">No hay certificaciones aún. Haz clic en "+ Agregar certificación".</div>`;
+      return;
+    }
+
+    list.innerHTML = state.certifications
+      .map(
+        (cert, i) => `
+      <div class="editor-card" data-cert-idx="${i}">
+        <div class="editor-card-head">
+          <span class="editor-card-title">${escapeAttr(cert.name || "Nueva certificación")}</span>
+          <button class="btn-danger-ghost" type="button" data-del-cert="${i}">Eliminar</button>
+        </div>
+        <div class="field-grid">
+          <div class="form-group">
+            <label class="form-label">Nombre de la licencia o certificación</label>
+            <input class="form-input" data-cfield="name" value="${escapeAttr(cert.name)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Entidad emisora</label>
+            <input class="form-input" data-cfield="issuer" value="${escapeAttr(cert.issuer)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha / Año</label>
+            <input class="form-input mono" data-cfield="date" value="${escapeAttr(cert.date)}" placeholder="2023" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">URL de credencial (opcional)</label>
+            <input class="form-input" data-cfield="credentialUrl" value="${escapeAttr(cert.credentialUrl)}" placeholder="https://..." />
+          </div>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    list.querySelectorAll(".editor-card").forEach((card) => {
+      const idx = Number(card.dataset.certIdx);
+      card.querySelectorAll("[data-cfield]").forEach((input) => {
+        input.addEventListener("input", () => {
+          state.certifications[idx][input.dataset.cfield] = input.value;
+          markDirty(true);
+        });
+      });
+    });
+
+    list.querySelectorAll("[data-del-cert]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.certifications.splice(Number(btn.dataset.delCert), 1);
+        markDirty(true);
+        renderCertsEditor();
+      });
+    });
+  }
 
   /* ------------------------------------------------------------------
      Open Dashboard & Event Wiring
@@ -516,6 +641,8 @@
 
     populateProfileForm();
     renderExperienceEditor();
+    renderEducationEditor();
+    renderCertsEditor();
     renderSkillsEditor();
     renderCustomProjectsEditor();
     markDirty(false);
@@ -548,6 +675,30 @@
     });
     markDirty(true);
     renderExperienceEditor();
+  });
+
+  document.getElementById("add-edu-btn")?.addEventListener("click", () => {
+    state.education = state.education || [];
+    state.education.unshift({
+      institution: "",
+      degree: "",
+      period: "",
+      details: ""
+    });
+    markDirty(true);
+    renderEducationEditor();
+  });
+
+  document.getElementById("add-cert-btn")?.addEventListener("click", () => {
+    state.certifications = state.certifications || [];
+    state.certifications.unshift({
+      name: "",
+      issuer: "",
+      date: "",
+      credentialUrl: ""
+    });
+    markDirty(true);
+    renderCertsEditor();
   });
 
   document.getElementById("add-skill-btn")?.addEventListener("click", () => {

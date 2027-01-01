@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=4" />
+  <link rel="stylesheet" href="css/styles.css?v=5" />
 </head>
 <body>
   <!-- LinkedIn-Style Top Navigation -->
@@ -57,6 +57,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
           <span>Experiencia</span>
         </a>
+        <a href="#educacion" class="nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <span>Educación</span>
+        </a>
         <a href="#habilidades" class="nav-link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           <span>Aptitudes</span>
@@ -86,6 +90,7 @@
     <a href="#acerca">Acerca de mí</a>
     <a href="#proyectos">Proyectos</a>
     <a href="#experiencia">Experiencia</a>
+    <a href="#educacion">Educación y Certificaciones</a>
     <a href="#habilidades">Habilidades</a>
     <a href="#contacto">Contacto</a>
     <a href="admin/">Panel Admin</a>
@@ -98,8 +103,9 @@
       <div class="main-column">
         <!-- 1. Hero Profile Card -->
         <section class="li-card" aria-label="Perfil principal">
-          <div class="profile-banner">
-            <span class="banner-caption">SYSTEMS ENGINEERING · WEB · WORDPRESS · FULL-STACK</span>
+          <div id="profile-banner" class="profile-banner">
+            <img id="profile-banner-img" class="profile-banner-img" alt="Imagen de portada de Abel DM" hidden />
+            <span id="banner-caption" class="banner-caption">SYSTEMS ENGINEERING · WEB · WORDPRESS · FULL-STACK</span>
           </div>
 
           <div class="profile-content">
@@ -239,7 +245,27 @@
           </div>
         </section>
 
-        <!-- 5. Habilidades / Aptitudes -->
+        <!-- 5. Educación + Licencias y Certificaciones -->
+        <section id="educacion" class="li-card">
+          <div class="card-body">
+            <div class="card-header">
+              <h2 class="card-title">Educación</h2>
+              <a class="btn-text" href="https://www.linkedin.com/in/abeldm/details/education/" target="_blank" rel="noopener noreferrer">Ver en LinkedIn ↗</a>
+            </div>
+
+            <div id="education-list" class="exp-list"></div>
+
+            <div class="edu-subdivider">
+              <div class="edu-subtitle-row">
+                <h3 class="edu-subtitle">Licencias y certificaciones</h3>
+                <a class="btn-text" href="https://www.linkedin.com/in/abeldm/details/certifications/" target="_blank" rel="noopener noreferrer">Ver todas en LinkedIn ↗</a>
+              </div>
+              <div id="certifications-grid" class="cert-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Habilidades / Aptitudes -->
         <section id="habilidades" class="li-card">
           <div class="card-body">
             <div class="card-header">
@@ -420,7 +446,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/data.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

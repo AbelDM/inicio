@@ -91,9 +91,10 @@
         <nav class="admin-nav" aria-label="Secciones del administrador">
           <button class="admin-tab-btn is-active" type="button" data-tab="profile">01. Perfil &amp; Bio</button>
           <button class="admin-tab-btn" type="button" data-tab="experience">02. Experiencia</button>
-          <button class="admin-tab-btn" type="button" data-tab="skills">03. Habilidades</button>
-          <button class="admin-tab-btn" type="button" data-tab="projects">04. Proyectos</button>
-          <button class="admin-tab-btn" type="button" data-tab="files">05. Archivos &amp; CV</button>
+          <button class="admin-tab-btn" type="button" data-tab="education">03. Educación &amp; Cert.</button>
+          <button class="admin-tab-btn" type="button" data-tab="skills">04. Habilidades</button>
+          <button class="admin-tab-btn" type="button" data-tab="projects">05. Proyectos</button>
+          <button class="admin-tab-btn" type="button" data-tab="files">06. Portada, Foto &amp; CV</button>
         </nav>
 
         <!-- Tab Panels -->
@@ -117,11 +118,11 @@
                 <input id="f-role" class="form-input" type="text" />
               </div>
               <div class="form-group field-full">
-                <label class="form-label" for="f-headline">Titular principal (H1 del Hero)</label>
+                <label class="form-label" for="f-headline">Titular principal</label>
                 <input id="f-headline" class="form-input" type="text" />
               </div>
               <div class="form-group field-full">
-                <label class="form-label" for="f-subtitle">Subtítulo del Hero</label>
+                <label class="form-label" for="f-subtitle">Subtítulo / Resumen corto</label>
                 <textarea id="f-subtitle" class="form-textarea" rows="3"></textarea>
               </div>
               <div class="form-group">
@@ -150,21 +151,25 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="f-avatar">URL de foto / avatar</label>
-                <input id="f-avatar" class="form-input" type="url" />
+                <input id="f-avatar" class="form-input" type="text" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-banner">URL de imagen de portada (banner)</label>
+                <input id="f-banner" class="form-input" type="text" placeholder="assets/portada.jpg (o vacío para azul)" />
+                <span class="help-text">Puedes subir una imagen directamente en la pestaña "06. Portada, Foto &amp; CV".</span>
               </div>
               <div class="form-group">
                 <label class="form-label" for="f-cv">URL de CV (PDF) — opcional</label>
                 <input id="f-cv" class="form-input" type="text" placeholder="assets/CV-AbelDM.pdf" />
-                <span class="help-text">Si subes tu CV en la pestaña "Archivos &amp; CV", este campo se llena automáticamente.</span>
               </div>
               <div class="form-group">
                 <label class="form-label" for="f-plugins">Contador Plugins WP</label>
                 <input id="f-plugins" class="form-input mono" type="text" placeholder="20+" />
               </div>
-              <div class="form-group" style="display:flex;align-items:center;padding-top:1.4rem;">
+              <div class="form-group field-full" style="display:flex;align-items:center;">
                 <label class="checkbox-row" style="margin:0;">
                   <input id="f-open-work" type="checkbox" />
-                  <span>Disponible para proyectos (openToWork: true)</span>
+                  <span>Mostrar recuadro "Disponible para proyectos y oportunidades"</span>
                 </label>
               </div>
               <div class="form-group field-full">
@@ -186,7 +191,27 @@
             <div id="experience-editor-list" class="editor-list"></div>
           </section>
 
-          <!-- TAB 3: Skills -->
+          <!-- TAB 3: Education & Certifications -->
+          <section id="tab-education" class="panel-section" hidden>
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Educación, Licencias y Certificaciones</h2>
+                <p class="panel-desc">Gestiona tu formación académica y tus licencias o certificaciones de LinkedIn.</p>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button id="add-edu-btn" class="btn btn-primary btn-sm" type="button">+ Agregar educación</button>
+                <button id="add-cert-btn" class="btn btn-secondary btn-sm" type="button">+ Agregar certificación</button>
+              </div>
+            </div>
+
+            <h3 class="editor-card-title" style="margin-bottom:0.75rem;">Formación Académica</h3>
+            <div id="education-editor-list" class="editor-list" style="margin-bottom:1.75rem;"></div>
+
+            <h3 class="editor-card-title" style="margin-bottom:0.75rem;">Licencias y Certificaciones</h3>
+            <div id="certs-editor-list" class="editor-list"></div>
+          </section>
+
+          <!-- TAB 4: Skills -->
           <section id="tab-skills" class="panel-section" hidden>
             <div class="panel-header">
               <div>
@@ -198,7 +223,7 @@
             <div id="skills-editor-list" class="editor-list"></div>
           </section>
 
-          <!-- TAB 4: Projects -->
+          <!-- TAB 5: Projects -->
           <section id="tab-projects" class="panel-section" hidden>
             <div class="panel-header">
               <div>
@@ -218,33 +243,34 @@
             <div id="projects-editor-list" class="editor-list"></div>
           </section>
 
-          <!-- TAB 5: Files & CV Upload -->
+          <!-- TAB 6: Files, Banner & CV Upload -->
           <section id="tab-files" class="panel-section" hidden>
             <div class="panel-header">
               <div>
-                <h2 class="panel-title">Subir Archivos (CV en PDF o Imágenes)</h2>
-                <p class="panel-desc">Sube archivos directamente a la carpeta <code>assets/</code> de tu repositorio en GitHub Pages.</p>
+                <h2 class="panel-title">Subir Portada, Foto de Perfil o CV</h2>
+                <p class="panel-desc">Sube archivos directo a <code>assets/</code> en GitHub. Al subir tu portada, foto o CV se publica automáticamente en tu perfil.</p>
               </div>
             </div>
 
             <div class="upload-box">
               <div class="form-group" style="margin:0;">
-                <label class="form-label" for="file-upload-input">Seleccionar archivo (PDF, PNG, JPG, WEBP — máx. 5 MB)</label>
+                <label class="form-label" for="file-upload-input">Seleccionar archivo (JPG, PNG, WEBP o PDF — máx. 5 MB)</label>
                 <input id="file-upload-input" class="form-input" type="file" accept=".pdf,image/png,image/jpeg,image/webp" />
               </div>
 
               <div class="field-grid">
                 <div class="form-group" style="margin:0;">
-                  <label class="form-label" for="file-target-role">Acción automática tras subir</label>
+                  <label class="form-label" for="file-target-role">¿Dónde quieres usar este archivo?</label>
                   <select id="file-target-role" class="form-input">
-                    <option value="cv">Usar como mi CV descargable (botón en Hero)</option>
+                    <option value="banner">Usar como imagen de portada (banner superior)</option>
                     <option value="avatar">Usar como mi foto de perfil / avatar</option>
+                    <option value="cv">Usar como mi CV descargable (PDF)</option>
                     <option value="none">Solo subir a assets/ y obtener enlace</option>
                   </select>
                 </div>
                 <div class="form-group" style="margin:0;display:flex;align-items:flex-end;">
                   <button id="upload-file-btn" class="btn btn-primary" type="button" style="width:100%;">
-                    Subir archivo a GitHub
+                    Subir y Publicar en GitHub
                   </button>
                 </div>
               </div>
@@ -259,7 +285,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="../js/data.js?v=3"></script>
-  <script src="admin.js?v=1"></script>
+  <script src="../js/data.js?v=5"></script>
+  <script src="admin.js?v=2"></script>
 </body>
 </html>

@@ -12,6 +12,7 @@
     "linkedinUrl": "https://www.linkedin.com/in/abeldm/",
     "githubUrl": "https://github.com/AbelDM",
     "avatarUrl": "https://avatars.githubusercontent.com/u/20391317?v=4",
+    "bannerUrl": "",
     "cvUrl": "assets/CV-ESP-ENG-SYSTEM-ENGINEER-FRONTEND---ABELDM.pdf",
     "openToWork": true,
     "publicRepos": 56,
@@ -68,6 +69,58 @@
       "period": "Formación Base",
       "description": "Formación en arquitectura de software, programación orientada a objetos, bases de datos relacionales y NoSQL, redes e Internet de las Cosas (IoT) con proyectos colaborativos de ingeniería.",
       "tags": ["Ingeniería de Sistemas", "Java", "SQL Server", "Oracle", "IoT / Arduino"]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Universidad Autónoma del Perú",
+      "degree": "Bachiller en Ingeniería de Sistemas",
+      "period": "Egreso: 2022 · Graduado",
+      "details": "Formación profesional en ingeniería de software, desarrollo web, gestión de bases de datos, arquitectura de sistemas y soluciones tecnológicas."
+    },
+    {
+      "institution": "Asociación Cultural Peruano Británico",
+      "degree": "Inglés — Programa Completo",
+      "period": "Egreso: 2012 · Completado",
+      "details": "Formación integral en idioma inglés a nivel avanzado (B2 Upper Intermediate / C2 Proficient en EF SET)."
+    }
+  ],
+  "certifications": [
+    {
+      "name": "EF Standard English Test (EF SET) — C2 Proficient (74/100)",
+      "issuer": "EF Education First",
+      "date": "2023",
+      "credentialUrl": "https://www.linkedin.com/in/abeldm/details/certifications/"
+    },
+    {
+      "name": "Java Programming",
+      "issuer": "Certificación en Desarrollo de Software",
+      "date": "Verificado en LinkedIn",
+      "credentialUrl": "https://www.linkedin.com/in/abeldm/details/certifications/"
+    },
+    {
+      "name": "Desarrollador de Software y Programación Segura",
+      "issuer": "Certificación Técnica",
+      "date": "Verificado en LinkedIn",
+      "credentialUrl": "https://www.linkedin.com/in/abeldm/details/certifications/"
+    },
+    {
+      "name": "Diseño de Base de Datos y Programación con SQL (MySQL / PostgreSQL)",
+      "issuer": "Certificación en Bases de Datos",
+      "date": "Verificado en LinkedIn",
+      "credentialUrl": "https://www.linkedin.com/in/abeldm/details/certifications/"
+    },
+    {
+      "name": "Metodologías Ágiles: Scrum & Kanban",
+      "issuer": "Gestión Ágil de Proyectos",
+      "date": "Verificado en LinkedIn",
+      "credentialUrl": "https://www.linkedin.com/in/abeldm/details/certifications/"
+    },
+    {
+      "name": "Design Thinking & Business Model Canvas",
+      "issuer": "Innovación y Estrategia Digital",
+      "date": "Verificado en LinkedIn",
+      "credentialUrl": "https://www.linkedin.com/in/abeldm/details/certifications/"
     }
   ],
   "skills": [
