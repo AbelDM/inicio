@@ -727,7 +727,7 @@
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.01 }
     );
     revealEls.forEach((el) => revealObserver.observe(el));
 
