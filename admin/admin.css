@@ -1,7 +1,33 @@
 /* ==========================================================================
    Abel DM — /admin Panel Styles
-   Matches main industrial-tech design tokens
+   Self-contained tokens so /admin works independently of main theme changes
    ========================================================================== */
+
+:root {
+  --bg-page: #f4f2ee;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef3f8;
+  --text-primary: rgba(0, 0, 0, 0.9);
+  --text-secondary: rgba(0, 0, 0, 0.62);
+  --text-muted: rgba(0, 0, 0, 0.5);
+  --accent: #0a66c2;
+  --accent-hover: #004182;
+  --accent-soft: #e8f3ff;
+  --accent-contrast: #ffffff;
+  --signal: #b45309;
+  --signal-soft: #fef3c7;
+  --border-subtle: #e0dfdc;
+  --border-strong: #c8c6c2;
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08);
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --header-height: 56px;
+  --transition-fast: 150ms ease;
+}
 
 .admin-body {
   min-height: 100vh;
@@ -369,9 +395,9 @@
 }
 
 select.form-input {
-  color-scheme: dark;
+  color-scheme: light;
   color: var(--text-primary);
-  background-color: var(--bg-page);
+  background-color: var(--bg-surface);
   padding-right: 2rem;
 }
 

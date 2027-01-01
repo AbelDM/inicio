@@ -3,23 +3,21 @@
   let GITHUB_USER = DATA.githubUsername || "AbelDM";
 
   const LANG_COLORS = {
-    PHP: "#6E7BB8",
-    Python: "#4B8BBE",
-    JavaScript: "#E5C04B",
-    TypeScript: "#3F8AE2",
-    Dart: "#00C4B8",
-    HTML: "#E45735",
-    CSS: "#7B61FF",
-    Java: "#C9852B",
-    "C++": "#F06292"
+    PHP: "#4F5D95",
+    Python: "#3572A5",
+    JavaScript: "#D4A72C",
+    TypeScript: "#3178C6",
+    Dart: "#00B4AB",
+    HTML: "#E34C26",
+    CSS: "#563D7C",
+    Java: "#B07219",
+    "C++": "#F34B7D"
   };
-
-  const DEFAULT_COMMIT_TAGS = ["HEAD -> main", "tag: v2023", "tag: v2021", "init: base"];
 
   let allRepos = [...(DATA.fallbackRepos || [])];
   let activeFilter = "featured";
   let searchQuery = "";
-  let showAllLimit = 9;
+  let showAllLimit = 6;
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -30,20 +28,22 @@
   }
 
   /* ------------------------------------------------------------------
-     Theme Management (Dark Carbon default)
+     Theme Management (LinkedIn Light Default + Dark Toggle)
   ------------------------------------------------------------------ */
   const root = document.documentElement;
   const themeToggleBtn = document.getElementById("theme-toggle");
 
   function getPreferredTheme() {
-    const saved = localStorage.getItem("abeldm-theme-v2");
+    const saved = localStorage.getItem("abeldm-li-theme");
     if (saved === "dark" || saved === "light") return saved;
-    return "dark";
+    return "light";
   }
 
   function applyTheme(theme) {
-    root.setAttribute("data-theme", theme);
-    localStorage.setItem("abeldm-theme-v2", theme);
+    if (theme === "dark") root.setAttribute("data-theme", "dark");
+    else root.removeAttribute("data-theme");
+    localStorage.setItem("abeldm-li-theme", theme);
+
     if (themeToggleBtn) {
       themeToggleBtn.setAttribute(
         "aria-label",
@@ -51,22 +51,19 @@
       );
       themeToggleBtn.innerHTML =
         theme === "dark"
-          ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`
-          : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+          ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`
+          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
     }
   }
 
-  function toggleTheme() {
+  applyTheme(getPreferredTheme());
+  themeToggleBtn?.addEventListener("click", () => {
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     applyTheme(next);
-    return next;
-  }
-
-  applyTheme(getPreferredTheme());
-  themeToggleBtn?.addEventListener("click", toggleTheme);
+  });
 
   /* ------------------------------------------------------------------
-     Mobile Navigation
+     Mobile Drawer
   ------------------------------------------------------------------ */
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
   const mobileNav = document.getElementById("nav-mobile");
@@ -86,89 +83,88 @@
   });
 
   /* ------------------------------------------------------------------
-     Toast Notification
+     Toast Helper
   ------------------------------------------------------------------ */
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
 
-  function showToast(message) {
+  function showToast(msg) {
     if (!toastEl) return;
-    toastEl.textContent = message;
+    toastEl.textContent = msg;
     toastEl.classList.add("is-visible");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2600);
   }
 
   /* ------------------------------------------------------------------
-     Render Dynamic Profile & About (synced with data/portfolio.json)
+     Render Dynamic Profile, About, CV & Sidebar
   ------------------------------------------------------------------ */
   function renderProfileAndAbout() {
     const p = DATA.profile || {};
     GITHUB_USER = DATA.githubUsername || "AbelDM";
 
-    const heroTitle = document.getElementById("hero-title");
-    const heroSub = document.getElementById("hero-subtitle");
-    const statPlugins = document.getElementById("stat-plugins");
-    const specName = document.getElementById("spec-name");
-    const specRole = document.getElementById("spec-role");
-    const specCode = document.getElementById("spec-code");
+    const nameEl = document.getElementById("hero-name");
+    const roleEl = document.getElementById("hero-role");
     const locEl = document.getElementById("profile-location-text");
     const avatarEl = document.getElementById("profile-avatar");
-    const cvBtn = document.getElementById("hero-cv-btn");
-    const waCta = document.getElementById("hero-whatsapp-cta");
-    const waCard = document.getElementById("contact-whatsapp-card");
-    const waFab = document.getElementById("whatsapp-fab");
-    const liCta = document.getElementById("hero-linkedin-cta");
-    const liCard = document.getElementById("contact-linkedin-card");
-    const ghCard = document.getElementById("contact-github-card");
+    const statPlugins = document.getElementById("stat-plugins");
+    const sidePlugins = document.getElementById("side-gh-plugins");
+    const sideGhUser = document.getElementById("side-gh-user");
+    const openBox = document.getElementById("open-to-work-box");
+    const heroCvBtn = document.getElementById("hero-cv-btn");
+    const sideCvLink = document.getElementById("side-cv-link");
 
-    if (heroTitle && p.headline) heroTitle.textContent = p.headline;
-    if (heroSub && p.subtitle) heroSub.textContent = p.subtitle;
-    if (statPlugins && p.pluginsCount) statPlugins.textContent = p.pluginsCount;
-    if (specName && p.name) specName.textContent = p.name;
-    if (specRole && p.role) specRole.textContent = `@${GITHUB_USER} · ${p.role}`;
+    if (nameEl && p.name) nameEl.textContent = p.name;
+    if (roleEl && p.role) roleEl.textContent = p.role;
     if (locEl && p.location) locEl.textContent = p.location;
     if (avatarEl && p.avatarUrl) avatarEl.src = p.avatarUrl;
+    if (statPlugins && p.pluginsCount) statPlugins.textContent = p.pluginsCount;
+    if (sidePlugins && p.pluginsCount) sidePlugins.textContent = p.pluginsCount;
+    if (sideGhUser) sideGhUser.textContent = `@${GITHUB_USER}`;
+    if (openBox) openBox.hidden = p.openToWork === false;
 
-    if (cvBtn) {
-      if (p.cvUrl && p.cvUrl.trim()) {
-        cvBtn.href = p.cvUrl.trim();
-        cvBtn.hidden = false;
-      } else {
-        cvBtn.hidden = true;
-      }
+    const hasCv = Boolean(p.cvUrl && p.cvUrl.trim());
+    if (heroCvBtn) {
+      heroCvBtn.hidden = !hasCv;
+      if (hasCv) heroCvBtn.href = p.cvUrl.trim();
+    }
+    if (sideCvLink) {
+      sideCvLink.hidden = !hasCv;
+      if (hasCv) sideCvLink.href = p.cvUrl.trim();
     }
 
     if (p.whatsappNumber) {
       const waBase = `https://wa.me/${p.whatsappNumber}`;
-      if (waCta) waCta.href = `${waBase}?text=${encodeURIComponent("Hola Abel, vi tu portafolio y me gustaría conversar contigo.")}`;
-      if (waCard) {
-        waCard.href = `${waBase}?text=${encodeURIComponent("Hola Abel, te contacto desde tu sitio web.")}`;
-        const val = waCard.querySelector(".endpoint-value");
-        if (val && p.whatsappDisplay) val.textContent = p.whatsappDisplay;
-      }
+      const waHero = document.getElementById("hero-whatsapp-cta");
+      const waCard = document.getElementById("contact-whatsapp-card");
+      const waFab = document.getElementById("whatsapp-fab");
+      const sideWa = document.getElementById("side-wa-value");
+
+      if (waHero) waHero.href = `${waBase}?text=${encodeURIComponent("Hola Abel, vi tu perfil y me gustaría conversar contigo.")}`;
+      if (waCard) waCard.href = `${waBase}?text=${encodeURIComponent("Hola Abel, te contacto desde tu sitio web.")}`;
       if (waFab) waFab.href = `${waBase}?text=${encodeURIComponent("Hola Abel, te escribo desde tu sitio web.")}`;
+      if (sideWa && p.whatsappDisplay) sideWa.textContent = p.whatsappDisplay;
     }
 
     if (p.linkedinUrl) {
-      if (liCta) liCta.href = p.linkedinUrl;
-      if (liCard) liCard.href = p.linkedinUrl;
+      ["hero-linkedin-cta", "exp-linkedin-link", "contact-linkedin-card"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = p.linkedinUrl;
+      });
     }
 
-    if (p.githubUrl && ghCard) ghCard.href = p.githubUrl;
+    if (p.githubUrl) {
+      ["hero-github-cta", "contact-github-card"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = p.githubUrl;
+      });
+    }
 
-    if (specCode) {
-      const focusTags = (p.focusItems || []).map((f) => `<span class="term-str">"${escapeHtml(f.key)}"</span>`).join(", ");
-      specCode.innerHTML = `
-        <div class="code-line"><span class="line-no">1</span><span><span class="term-key">export const</span> developer = {</span></div>
-        <div class="code-line"><span class="line-no">2</span><span>&nbsp;&nbsp;name: <span class="term-str">"${escapeHtml(p.name || "Abel DM")}"</span>,</span></div>
-        <div class="code-line"><span class="line-no">3</span><span>&nbsp;&nbsp;role: <span class="term-str">"${escapeHtml(p.role || "Full-Stack & Frontend Dev")}"</span>,</span></div>
-        <div class="code-line"><span class="line-no">4</span><span>&nbsp;&nbsp;location: <span class="term-str">"${escapeHtml(p.location || "Lima, Perú")}"</span>,</span></div>
-        <div class="code-line"><span class="line-no">5</span><span>&nbsp;&nbsp;focus: [${focusTags || `<span class="term-str">"Web"</span>, <span class="term-str">"WordPress"</span>`}],</span></div>
-        <div class="code-line"><span class="line-no">6</span><span>&nbsp;&nbsp;whatsapp: <span class="term-str">"${escapeHtml(p.whatsappDisplay || "+51 994 447 715")}"</span>,</span></div>
-        <div class="code-line"><span class="line-no">7</span><span>&nbsp;&nbsp;openToWork: <span class="term-num">${p.openToWork === false ? "false" : "true"}</span></span></div>
-        <div class="code-line"><span class="line-no">8</span><span>};</span></div>
-      `;
+    if (p.email) {
+      const sideEmail = document.getElementById("side-email-value");
+      const mailtoBtn = document.getElementById("contact-email-mailto");
+      if (sideEmail) sideEmail.textContent = p.email;
+      if (mailtoBtn) mailtoBtn.href = `mailto:${p.email}`;
     }
 
     const aboutEl = document.getElementById("about-paragraphs");
@@ -181,360 +177,56 @@
       focusEl.innerHTML = p.focusItems
         .map(
           (item) => `
-          <li class="focus-item">
-            <span class="focus-key">${escapeHtml(item.key)}</span>
-            <span class="focus-val">${escapeHtml(item.value)}</span>
-          </li>`
+          <div>
+            <p class="focus-item-title">${escapeHtml(item.key)}</p>
+            <p class="focus-item-desc">${escapeHtml(item.value)}</p>
+          </div>`
         )
         .join("");
     }
   }
 
   /* ------------------------------------------------------------------
-     Interactive Terminal CLI
+     Render Experience (LinkedIn Role List)
   ------------------------------------------------------------------ */
-  const termOutput = document.getElementById("terminal-output");
-  const termForm = document.getElementById("terminal-form");
-  const termInput = document.getElementById("terminal-input");
-
-  function appendTermHtml(html) {
-    if (!termOutput) return;
-    const div = document.createElement("div");
-    div.className = "term-line";
-    div.innerHTML = html;
-    termOutput.appendChild(div);
-    termOutput.scrollTop = termOutput.scrollHeight;
+  function getInitials(text) {
+    const words = String(text || "AD")
+      .replace(/[^a-zA-ZÀ-ÿ0-9\s]/g, "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+    return (words[0] || "AD").slice(0, 2).toUpperCase();
   }
 
-  function runTerminalCommand(rawCmd) {
-    const cmd = rawCmd.trim();
-    if (!cmd) return;
-
-    appendTermHtml(`<span class="term-prompt">$</span><span class="term-cmd">${escapeHtml(cmd)}</span>`);
-    const normalized = cmd.toLowerCase();
-
-    if (normalized === "clear") {
-      if (termOutput) termOutput.innerHTML = "";
-      return;
-    }
-
-    if (normalized === "help") {
-      appendTermHtml(
-        `<div class="term-out"><span class="term-key">whoami</span>     Resumen profesional y ubicación
-<span class="term-key">skills</span>     Stack principal de tecnologías
-<span class="term-key">projects</span>   Repositorios destacados en GitHub
-<span class="term-key">contact</span>    WhatsApp, LinkedIn, GitHub y correo
-<span class="term-key">whatsapp</span>   Abrir chat directo (${escapeHtml(DATA.profile.whatsappDisplay)})
-<span class="term-key">admin</span>      Abrir panel de administración (/admin/)
-<span class="term-key">sync</span>       Actualizar datos desde GitHub API
-<span class="term-key">theme</span>      Alternar modo oscuro / claro
-<span class="term-key">clear</span>      Limpiar terminal</div>`
-      );
-      return;
-    }
-
-    if (normalized === "whoami") {
-      appendTermHtml(
-        `<div class="term-out"><span class="term-key">name:</span>     <span class="term-str">"${escapeHtml(DATA.profile.name)}"</span>
-<span class="term-key">role:</span>     <span class="term-str">"${escapeHtml(DATA.profile.role)}"</span>
-<span class="term-key">location:</span> <span class="term-str">"${escapeHtml(DATA.profile.location)}"</span>
-<span class="term-key">github:</span>   <span class="term-num">@${escapeHtml(GITHUB_USER)}</span> (${escapeHtml(document.getElementById("stat-repos")?.textContent || DATA.profile.publicRepos)} repos públicos)</div>`
-      );
-      return;
-    }
-
-    if (normalized === "skills") {
-      const summary = DATA.skills
-        .map((s) => `<span class="term-key">${escapeHtml(s.category)}:</span> ${escapeHtml(s.items.slice(0, 5).join(", "))}`)
-        .join("\n");
-      appendTermHtml(`<div class="term-out">${summary}</div>`);
-      return;
-    }
-
-    if (normalized === "projects") {
-      const top = getCombinedRepos()
-        .filter((r) => !r.fork && (r.isCustom || (DATA.featuredRepoNames || []).includes(r.name)))
-        .slice(0, 5);
-      const list = (top.length ? top : getCombinedRepos().slice(0, 5))
-        .map((r) => `• <span class="term-str">${escapeHtml(r.name)}</span> <span class="term-muted">[${escapeHtml(r.language || "Code")}]</span>`)
-        .join("\n");
-      appendTermHtml(`<div class="term-out">${list}\n<span class="term-muted">→ Navega a #proyectos para ver todos y filtrar.</span></div>`);
-      return;
-    }
-
-    if (normalized === "contact") {
-      appendTermHtml(
-        `<div class="term-out"><span class="term-key">WhatsApp:</span> ${escapeHtml(DATA.profile.whatsappDisplay)}
-<span class="term-key">LinkedIn:</span> linkedin.com/in/abeldm
-<span class="term-key">GitHub:</span>   github.com/${escapeHtml(GITHUB_USER)}
-<span class="term-key">Email:</span>    ${escapeHtml(DATA.profile.email)}</div>`
-      );
-      return;
-    }
-
-    if (normalized === "admin") {
-      appendTermHtml(`<div class="term-out">Redirigiendo al panel de administración (/admin/)...</div>`);
-      window.location.href = "admin/";
-      return;
-    }
-
-    if (normalized === "whatsapp") {
-      appendTermHtml(`<div class="term-out">Abriendo WhatsApp (${escapeHtml(DATA.profile.whatsappDisplay)})...</div>`);
-      window.open(`https://wa.me/${DATA.profile.whatsappNumber}`, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    if (normalized === "linkedin") {
-      appendTermHtml(`<div class="term-out">Abriendo LinkedIn...</div>`);
-      window.open(DATA.profile.linkedinUrl, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    if (normalized === "github") {
-      appendTermHtml(`<div class="term-out">Abriendo GitHub (@${escapeHtml(GITHUB_USER)})...</div>`);
-      window.open(DATA.profile.githubUrl, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    if (normalized === "theme") {
-      const next = toggleTheme();
-      appendTermHtml(`<div class="term-out">Tema cambiado a <span class="term-str">${next}</span>.</div>`);
-      return;
-    }
-
-    if (normalized === "sync") {
-      appendTermHtml(`<div class="term-out">Consultando api.github.com/users/${escapeHtml(GITHUB_USER)}...</div>`);
-      syncGitHub(true);
-      return;
-    }
-
-    appendTermHtml(
-      `<div class="term-out">Comando no reconocido: <span class="term-str">${escapeHtml(cmd)}</span>. Escribe <span class="term-key">help</span> para ver opciones.</div>`
-    );
-  }
-
-  function initTerminal() {
-    if (!termOutput) return;
-    termOutput.innerHTML = "";
-    appendTermHtml(`<span class="term-prompt">$</span><span class="term-cmd">whoami</span>`);
-    appendTermHtml(
-      `<div class="term-out"><span class="term-key">user:</span>     <span class="term-str">"${escapeHtml(DATA.profile.name)}"</span> <span class="term-muted">(@${escapeHtml(GITHUB_USER)})</span>
-<span class="term-key">focus:</span>    <span class="term-str">"Web · WordPress Plugins · Flutter · Python"</span>
-<span class="term-key">location:</span> <span class="term-str">"${escapeHtml(DATA.profile.location)}"</span>
-<span class="term-key">whatsapp:</span> <span class="term-num">${escapeHtml(DATA.profile.whatsappDisplay)}</span></div>`
-    );
-    appendTermHtml(`<span class="term-prompt">$</span><span class="term-cmd">gh status --sync</span>`);
-    appendTermHtml(
-      `<div class="term-out"><span class="term-key">✓</span> ${escapeHtml(DATA.profile.publicRepos || 56)} repos públicos · LinkedIn vinculado · Escribe <span class="term-key">help</span></div>`
-    );
-  }
-
-  termForm?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!termInput) return;
-    runTerminalCommand(termInput.value);
-    termInput.value = "";
-  });
-
-  document.querySelectorAll(".term-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      runTerminalCommand(chip.dataset.cmd || "");
-      termInput?.focus();
-    });
-  });
-
-  /* ------------------------------------------------------------------
-     Command Palette (Ctrl+K / Cmd+K)
-  ------------------------------------------------------------------ */
-  const cmdOverlay = document.getElementById("cmd-overlay");
-  const cmdInput = document.getElementById("cmd-input");
-  const cmdList = document.getElementById("cmd-list");
-  let cmdSelectedIndex = 0;
-
-  function getCommands() {
-    return [
-      { label: "Ir a Acerca de mí", hint: "#acerca", run: () => navigateTo("#acerca") },
-      { label: "Ir a Experiencia", hint: "#experiencia", run: () => navigateTo("#experiencia") },
-      { label: "Ir a Habilidades", hint: "#habilidades", run: () => navigateTo("#habilidades") },
-      { label: "Ir a Proyectos", hint: "#proyectos", run: () => navigateTo("#proyectos") },
-      { label: "Ir a Contacto", hint: "#contacto", run: () => navigateTo("#contacto") },
-      { label: "Abrir Panel de Administración", hint: "/admin/", run: () => (window.location.href = "admin/") },
-      {
-        label: `Escribir por WhatsApp (${DATA.profile.whatsappDisplay})`,
-        hint: "wa.me",
-        run: () => window.open(`https://wa.me/${DATA.profile.whatsappNumber}`, "_blank", "noopener,noreferrer")
-      },
-      {
-        label: "Abrir perfil de LinkedIn",
-        hint: "linkedin.com",
-        run: () => window.open(DATA.profile.linkedinUrl, "_blank", "noopener,noreferrer")
-      },
-      {
-        label: `Abrir perfil de GitHub (@${GITHUB_USER})`,
-        hint: "github.com",
-        run: () => window.open(DATA.profile.githubUrl, "_blank", "noopener,noreferrer")
-      },
-      {
-        label: "Copiar correo electrónico",
-        hint: DATA.profile.email,
-        run: () => copyEmail()
-      },
-      {
-        label: "Cambiar tema (oscuro / claro)",
-        hint: "theme",
-        run: () => {
-          const next = toggleTheme();
-          showToast(`Tema ${next === "dark" ? "oscuro" : "claro"} activado`);
-        }
-      },
-      {
-        label: "Sincronizar repositorios desde GitHub",
-        hint: "sync",
-        run: () => syncGitHub(true)
-      }
-    ];
-  }
-
-  function navigateTo(hash) {
-    const target = document.querySelector(hash);
-    if (target) target.scrollIntoView({ behavior: "smooth" });
-  }
-
-  function getFilteredCommands() {
-    const q = (cmdInput?.value || "").trim().toLowerCase();
-    const list = getCommands();
-    if (!q) return list;
-    return list.filter(
-      (c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)
-    );
-  }
-
-  function renderCommands() {
-    if (!cmdList) return;
-    const list = getFilteredCommands();
-    if (cmdSelectedIndex >= list.length) cmdSelectedIndex = 0;
-
-    if (list.length === 0) {
-      cmdList.innerHTML = `<li class="cmd-item"><span class="cmd-item-hint">Sin resultados</span></li>`;
-      return;
-    }
-
-    cmdList.innerHTML = list
-      .map(
-        (cmd, idx) => `
-      <li>
-        <button class="cmd-item ${idx === cmdSelectedIndex ? "is-selected" : ""}" type="button" data-idx="${idx}">
-          <span>${escapeHtml(cmd.label)}</span>
-          <span class="cmd-item-hint">${escapeHtml(cmd.hint)}</span>
-        </button>
-      </li>`
-      )
-      .join("");
-
-    cmdList.querySelectorAll(".cmd-item[data-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const chosen = list[Number(btn.dataset.idx)];
-        closeCommandPalette();
-        chosen?.run();
-      });
-    });
-  }
-
-  function openCommandPalette() {
-    if (!cmdOverlay) return;
-    cmdOverlay.hidden = false;
-    if (cmdInput) cmdInput.value = "";
-    cmdSelectedIndex = 0;
-    renderCommands();
-    cmdInput?.focus();
-  }
-
-  function closeCommandPalette() {
-    if (!cmdOverlay) return;
-    cmdOverlay.hidden = true;
-  }
-
-  document.getElementById("cmd-open-btn")?.addEventListener("click", openCommandPalette);
-  document.getElementById("cmd-close-btn")?.addEventListener("click", closeCommandPalette);
-  cmdOverlay?.addEventListener("click", (e) => {
-    if (e.target === cmdOverlay) closeCommandPalette();
-  });
-
-  cmdInput?.addEventListener("input", () => {
-    cmdSelectedIndex = 0;
-    renderCommands();
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      if (cmdOverlay?.hidden) openCommandPalette();
-      else closeCommandPalette();
-      return;
-    }
-
-    if (!cmdOverlay?.hidden) {
-      const list = getFilteredCommands();
-      if (e.key === "Escape") {
-        closeCommandPalette();
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        cmdSelectedIndex = (cmdSelectedIndex + 1) % Math.max(1, list.length);
-        renderCommands();
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        cmdSelectedIndex = (cmdSelectedIndex - 1 + Math.max(1, list.length)) % Math.max(1, list.length);
-        renderCommands();
-      } else if (e.key === "Enter" && list[cmdSelectedIndex]) {
-        e.preventDefault();
-        const chosen = list[cmdSelectedIndex];
-        closeCommandPalette();
-        chosen.run();
-      }
-      return;
-    }
-
-    if (
-      e.key === "/" &&
-      document.activeElement?.tagName !== "INPUT" &&
-      document.activeElement?.tagName !== "TEXTAREA"
-    ) {
-      e.preventDefault();
-      const searchEl = document.getElementById("project-search");
-      searchEl?.scrollIntoView({ behavior: "smooth", block: "center" });
-      searchEl?.focus();
-    }
-  });
-
-  /* ------------------------------------------------------------------
-     Render Experience (Git Log) & Skills (Spec Matrix)
-  ------------------------------------------------------------------ */
   function renderExperience() {
     const container = document.getElementById("experience-timeline");
     if (!container) return;
 
     container.innerHTML = (DATA.experience || [])
       .map(
-        (item, idx) => `
-      <article class="commit-item">
-        <span class="commit-node" aria-hidden="true"></span>
-        <div class="commit-card">
-          <div class="commit-top">
-            <span class="commit-hash">${escapeHtml(item.tag || DEFAULT_COMMIT_TAGS[idx] || `rev: 0${idx + 1}`)}</span>
-            <span class="commit-period">${escapeHtml(item.period)}</span>
-          </div>
-          <h3 class="commit-role">${escapeHtml(item.role)}</h3>
-          <p class="commit-org">${escapeHtml(item.organization)}</p>
-          <p class="commit-desc">${escapeHtml(item.description)}</p>
-          <div class="tag-row">
-            ${(item.tags || []).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
-          </div>
+        (item) => `
+      <article class="exp-item">
+        <div class="exp-logo" aria-hidden="true">${escapeHtml(getInitials(item.organization || item.role))}</div>
+        <div>
+          <h3 class="exp-role">${escapeHtml(item.role)}</h3>
+          <p class="exp-org">${escapeHtml(item.organization)}</p>
+          <p class="exp-period">${escapeHtml(item.period)}</p>
+          <p class="exp-desc">${escapeHtml(item.description)}</p>
+          ${
+            Array.isArray(item.tags) && item.tags.length > 0
+              ? `<p class="exp-skills"><strong>Aptitudes:</strong> ${escapeHtml(item.tags.join(" · "))}</p>`
+              : ""
+          }
         </div>
       </article>`
       )
       .join("");
   }
 
+  /* ------------------------------------------------------------------
+     Render Skills (LinkedIn Aptitudes)
+  ------------------------------------------------------------------ */
   function renderSkills() {
     const container = document.getElementById("skills-grid");
     if (!container) return;
@@ -542,10 +234,10 @@
     container.innerHTML = (DATA.skills || [])
       .map(
         (group) => `
-      <div class="skill-row">
-        <h3 class="skill-cat">${escapeHtml(group.category)}</h3>
-        <ul class="skill-pills">
-          ${(group.items || []).map((skill) => `<li class="skill-pill">${escapeHtml(skill)}</li>`).join("")}
+      <div class="skill-group-row">
+        <h3 class="skill-group-name">${escapeHtml(group.category)}</h3>
+        <ul class="skill-chips">
+          ${(group.items || []).map((skill) => `<li class="skill-chip">${escapeHtml(skill)}</li>`).join("")}
         </ul>
       </div>`
       )
@@ -553,7 +245,7 @@
   }
 
   /* ------------------------------------------------------------------
-     GitHub Language Telemetry
+     GitHub Language Bar
   ------------------------------------------------------------------ */
   function renderLanguageBreakdown(repos) {
     const barEl = document.getElementById("github-lang-bar");
@@ -592,16 +284,15 @@
         const color = LANG_COLORS[lang] || "#64748b";
         return `
         <li class="lang-legend-item">
-          <span class="lang-swatch" style="background-color:${color}"></span>
-          <span>${escapeHtml(lang)}</span>
-          <span class="lang-pct">${pct}%</span>
+          <span class="lang-dot" style="background-color:${color}"></span>
+          <span>${escapeHtml(lang)} (${pct}%)</span>
         </li>`;
       })
       .join("");
   }
 
   /* ------------------------------------------------------------------
-     Projects Explorer (Custom Projects + Live GitHub Repos)
+     Projects (Custom + Live GitHub Repos)
   ------------------------------------------------------------------ */
   function formatDateShort(isoString) {
     if (!isoString) return "";
@@ -630,9 +321,7 @@
     const name = (repo.name || "").toLowerCase();
     const desc = (repo.description || "").toLowerCase();
 
-    if (filter === "featured") {
-      return repo.isCustom || (DATA.featuredRepoNames || []).includes(repo.name);
-    }
+    if (filter === "featured") return repo.isCustom || (DATA.featuredRepoNames || []).includes(repo.name);
     if (filter === "all") return true;
     if (filter === "wordpress") return lang === "php" || name.includes("wp") || desc.includes("wordpress");
     if (filter === "web") return ["javascript", "typescript", "html", "css", "web"].includes(lang);
@@ -680,21 +369,20 @@
     const visible = filtered.slice(0, showAllLimit);
 
     if (countEl) {
-      countEl.textContent = `// mostrando ${visible.length} de ${filtered.length} proyectos`;
+      countEl.textContent = `Mostrando ${visible.length} de ${filtered.length} proyectos`;
     }
-
     if (loadMoreBtn) {
       loadMoreBtn.hidden = filtered.length <= showAllLimit;
     }
 
     if (visible.length === 0) {
-      grid.innerHTML = `<div class="empty-state">// sin resultados para tu filtro actual</div>`;
+      grid.innerHTML = `<div class="empty-state">No se encontraron proyectos que coincidan con tu búsqueda.</div>`;
       return;
     }
 
     grid.innerHTML = visible
       .map((repo) => {
-        const lang = repo.language || "Code";
+        const lang = repo.language || "Código";
         const color = LANG_COLORS[repo.language] || "#64748b";
         const desc =
           repo.description && repo.description.trim()
@@ -703,37 +391,24 @@
         const hasDemo = repo.homepage && repo.homepage.startsWith("http");
         const hasCode = repo.html_url && repo.html_url.startsWith("http");
         const displayName = escapeHtml(repo.name).replace(/_/g, "_&#8203;");
-        const pathLabel = repo.isCustom ? "proyecto destacado /" : `${escapeHtml(GITHUB_USER)} /`;
 
         return `
         <article class="project-card">
           <div>
-            <p class="project-path">${pathLabel}</p>
-            <div class="project-head">
+            <div class="project-top">
               <h3 class="project-name">${displayName}</h3>
               <span class="project-date">${escapeHtml(formatDateShort(repo.updated_at))}</span>
             </div>
             <p class="project-desc">${escapeHtml(desc)}</p>
           </div>
           <div class="project-footer">
-            <div class="project-meta">
-              <span class="project-lang">
-                <span class="lang-swatch" style="background-color:${color}"></span>
-                ${escapeHtml(lang)}
-              </span>
-              ${repo.stargazers_count > 0 ? `<span>★ ${repo.stargazers_count}</span>` : ""}
-            </div>
+            <span class="project-lang">
+              <span class="lang-dot" style="background-color:${color}"></span>
+              ${escapeHtml(lang)}
+            </span>
             <div class="project-links">
-              ${
-                hasDemo
-                  ? `<a class="project-link" href="${escapeHtml(repo.homepage)}" target="_blank" rel="noopener noreferrer">demo ↗</a>`
-                  : ""
-              }
-              ${
-                hasCode
-                  ? `<a class="project-link" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer">código ↗</a>`
-                  : ""
-              }
+              ${hasDemo ? `<a class="project-link" href="${escapeHtml(repo.homepage)}" target="_blank" rel="noopener noreferrer">Demo ↗</a>` : ""}
+              ${hasCode ? `<a class="project-link" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>` : ""}
             </div>
           </div>
         </article>`;
@@ -746,27 +421,32 @@
       document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("is-active"));
       btn.classList.add("is-active");
       activeFilter = btn.dataset.filter || "featured";
-      showAllLimit = 9;
+      showAllLimit = 6;
       renderProjects();
     });
   });
 
-  document.getElementById("project-search")?.addEventListener("input", (e) => {
+  const searchInput = document.getElementById("project-search");
+  searchInput?.addEventListener("input", (e) => {
     searchQuery = e.target.value;
     showAllLimit = 12;
     renderProjects();
+    if (searchQuery.trim().length === 1) {
+      document.getElementById("proyectos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   });
 
   document.getElementById("load-more-projects")?.addEventListener("click", () => {
-    showAllLimit += 9;
+    showAllLimit += 6;
     renderProjects();
   });
 
+  /* ------------------------------------------------------------------
+     Live GitHub Synchronization
+  ------------------------------------------------------------------ */
   async function syncGitHub(isManual = false) {
     const syncText = document.getElementById("github-sync-text");
-    if (syncText && isManual) {
-      syncText.textContent = "GITHUB: SINCRONIZANDO...";
-    }
+    if (syncText && isManual) syncText.textContent = "Sincronizando con GitHub...";
 
     try {
       const [userRes, reposRes] = await Promise.all([
@@ -778,21 +458,17 @@
 
       const [user, repos] = await Promise.all([userRes.json(), reposRes.json()]);
 
-      const avatarEl = document.getElementById("profile-avatar");
-      const reposCountEl = document.getElementById("stat-repos");
-      const yearsEl = document.getElementById("stat-years");
-      const locationEl = document.getElementById("profile-location-text");
+      const statRepos = document.getElementById("stat-repos");
+      const sideRepos = document.getElementById("side-gh-repos");
+      const statYears = document.getElementById("stat-years");
 
-      if (avatarEl && user.avatar_url && !DATA.profile.avatarUrl) avatarEl.src = user.avatar_url;
-      if (reposCountEl && typeof user.public_repos === "number") {
-        reposCountEl.textContent = String(user.public_repos);
+      if (typeof user.public_repos === "number") {
+        if (statRepos) statRepos.textContent = String(user.public_repos);
+        if (sideRepos) sideRepos.textContent = String(user.public_repos);
       }
-      if (yearsEl && user.created_at) {
+      if (statYears && user.created_at) {
         const years = Math.max(1, new Date().getFullYear() - new Date(user.created_at).getFullYear());
-        yearsEl.textContent = `${years}+`;
-      }
-      if (locationEl && user.location && !DATA.profile.location) {
-        locationEl.textContent = user.location;
+        statYears.textContent = `${years}+`;
       }
 
       if (Array.isArray(repos) && repos.length > 0) {
@@ -801,10 +477,10 @@
         renderProjects();
       }
 
-      if (syncText) syncText.textContent = "GITHUB: LIVE SYNC ✓";
-      if (isManual) showToast("GitHub sincronizado en vivo");
+      if (syncText) syncText.textContent = `Sincronizado en vivo con GitHub (@${GITHUB_USER})`;
+      if (isManual) showToast("Proyectos actualizados desde GitHub");
     } catch {
-      if (syncText) syncText.textContent = `GITHUB: @${GITHUB_USER}`;
+      if (syncText) syncText.textContent = `Sincronizado con GitHub (@${GITHUB_USER})`;
       if (isManual) showToast("Mostrando respaldo sincronizado de GitHub");
     }
   }
@@ -812,18 +488,26 @@
   document.getElementById("sync-github-btn")?.addEventListener("click", () => syncGitHub(true));
 
   /* ------------------------------------------------------------------
-     Contact Actions
+     Contact & Copy Actions
   ------------------------------------------------------------------ */
-  async function copyEmail() {
+  document.getElementById("copy-email-btn")?.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(DATA.profile.email);
       showToast("Correo copiado al portapapeles");
     } catch {
       showToast(DATA.profile.email);
     }
-  }
+  });
 
-  document.getElementById("copy-email-btn")?.addEventListener("click", copyEmail);
+  document.getElementById("copy-url-btn")?.addEventListener("click", async () => {
+    const url = "https://abeldm.github.io/inicio/";
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Enlace del perfil copiado");
+    } catch {
+      showToast(url);
+    }
+  });
 
   document.getElementById("whatsapp-contact-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -832,7 +516,7 @@
     const message = document.getElementById("contact-message")?.value.trim() || "";
 
     const parts = [
-      "Hola Abel, te escribo desde tu sitio web personal.",
+      "Hola Abel, te escribo desde tu perfil web.",
       name ? `Nombre: ${name}` : "",
       subject ? `Asunto: ${subject}` : "",
       message ? `Mensaje: ${message}` : ""
@@ -843,23 +527,9 @@
   });
 
   /* ------------------------------------------------------------------
-     Scroll Reveal & Active Nav Spy
+     Nav Scroll Spy
   ------------------------------------------------------------------ */
-  const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.01 }
-    );
-    revealEls.forEach((el) => revealObserver.observe(el));
-
     const navLinks = document.querySelectorAll(".nav-desktop .nav-link");
     const sections = document.querySelectorAll("main section[id]");
     const spyObserver = new IntersectionObserver(
@@ -873,25 +543,25 @@
           }
         });
       },
-      { rootMargin: "-35% 0px -55% 0px" }
+      { rootMargin: "-25% 0px -60% 0px" }
     );
     sections.forEach((sec) => spyObserver.observe(sec));
 
     window.addEventListener(
       "scroll",
       () => {
-        if (window.scrollY < 160) {
-          navLinks.forEach((link) => link.classList.remove("is-active"));
+        if (window.scrollY < 140) {
+          navLinks.forEach((link) => {
+            link.classList.toggle("is-active", link.getAttribute("href") === "#inicio");
+          });
         }
       },
       { passive: true }
     );
-  } else {
-    revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
   /* ------------------------------------------------------------------
-     Load portfolio.json (updated from /admin) & Initialize
+     Load data/portfolio.json & Bootstrap
   ------------------------------------------------------------------ */
   async function loadPortfolioJson() {
     try {
@@ -905,7 +575,7 @@
         }
       }
     } catch {
-      // Fallback gracefully to window.PORTFOLIO_DATA
+      // Fallback to window.PORTFOLIO_DATA
     }
   }
 
@@ -915,7 +585,6 @@
 
     await loadPortfolioJson();
     renderProfileAndAbout();
-    initTerminal();
     renderExperience();
     renderSkills();
     renderLanguageBreakdown(allRepos);
