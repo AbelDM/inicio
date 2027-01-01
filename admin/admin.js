@@ -260,6 +260,13 @@
             <label class="form-label">Tecnologías (separadas por coma)</label>
             <input class="form-input mono" data-field="tags" value="${escapeAttr((exp.tags || []).join(", "))}" />
           </div>
+          <div class="form-group field-full">
+            <label class="form-label">Documento probatorio — constancia laboral (PDF o imagen)</label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <input class="form-input" style="flex:1;min-width:200px;" data-field="documentUrl" value="${escapeAttr(exp.documentUrl || "")}" placeholder="assets/docs/constancia.pdf" />
+              <button class="btn btn-secondary btn-sm" type="button" data-upload-doc="experience" data-idx="${i}">Subir PDF / Imagen</button>
+            </div>
+          </div>
         </div>
       </div>`
       )
@@ -278,6 +285,10 @@
           markDirty(true);
         });
       });
+    });
+
+    list.querySelectorAll("[data-upload-doc]").forEach((btn) => {
+      btn.addEventListener("click", () => triggerInlineDocUpload("experience", Number(btn.dataset.idx), btn));
     });
 
     list.querySelectorAll("[data-action]").forEach((btn) => {
@@ -514,6 +525,68 @@
     }
   });
 
+  async function triggerInlineDocUpload(sectionKey, idx, btnEl) {
+    if (isDemoMode || !githubToken) {
+      showToast("Conecta tu token de GitHub para subir documentos");
+      return;
+    }
+
+    const picker = document.createElement("input");
+    picker.type = "file";
+    picker.accept = ".pdf,image/png,image/jpeg,image/webp";
+    picker.onchange = async () => {
+      const file = picker.files?.[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("El archivo supera el límite de 5 MB");
+        return;
+      }
+
+      const origText = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.textContent = "Subiendo...";
+
+      try {
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+          reader.onerror = () => reject(new Error("No se pudo leer el archivo"));
+          reader.readAsDataURL(file);
+        });
+
+        const extMatch = file.name.match(/(\.[a-zA-Z0-9]+)$/);
+        const ext = extMatch ? extMatch[1].toLowerCase() : ".pdf";
+        const baseClean = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 36);
+        const assetPath = `assets/docs/${baseClean || "documento"}-${Date.now().toString().slice(-4)}${ext}`;
+
+        await ghRequest(`/contents/${assetPath}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: `Subir documento probatorio ${assetPath} desde /admin`,
+            content: base64,
+            branch: "main"
+          })
+        });
+
+        state[sectionKey][idx].documentUrl = assetPath;
+        markDirty(true);
+        if (sectionKey === "experience") renderExperienceEditor();
+        else if (sectionKey === "education") renderEducationEditor();
+        else if (sectionKey === "certifications") renderCertsEditor();
+
+        await publishToGitHub();
+        showToast("Documento subido y publicado en tu perfil");
+      } catch (err) {
+        showToast(`Error al subir: ${err.message}`);
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = origText;
+      }
+    };
+    picker.click();
+  }
+
   function renderEducationEditor() {
     const list = document.getElementById("education-editor-list");
     if (!list) return;
@@ -549,6 +622,13 @@
             <label class="form-label">Detalles (opcional)</label>
             <textarea class="form-textarea" rows="2" data-efield="details">${escapeAttr(edu.details)}</textarea>
           </div>
+          <div class="form-group field-full">
+            <label class="form-label">Documento probatorio — diploma / grado bachiller (PDF o imagen)</label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <input class="form-input" style="flex:1;min-width:200px;" data-efield="documentUrl" value="${escapeAttr(edu.documentUrl || "")}" placeholder="assets/docs/bachiller.pdf" />
+              <button class="btn btn-secondary btn-sm" type="button" data-upload-edu="${i}">Subir PDF / Imagen</button>
+            </div>
+          </div>
         </div>
       </div>`
       )
@@ -562,6 +642,10 @@
           markDirty(true);
         });
       });
+    });
+
+    list.querySelectorAll("[data-upload-edu]").forEach((btn) => {
+      btn.addEventListener("click", () => triggerInlineDocUpload("education", Number(btn.dataset.uploadEdu), btn));
     });
 
     list.querySelectorAll("[data-del-edu]").forEach((btn) => {
@@ -605,8 +689,15 @@
             <input class="form-input mono" data-cfield="date" value="${escapeAttr(cert.date)}" placeholder="2023" />
           </div>
           <div class="form-group">
-            <label class="form-label">URL de credencial (opcional)</label>
+            <label class="form-label">URL externa (opcional)</label>
             <input class="form-input" data-cfield="credentialUrl" value="${escapeAttr(cert.credentialUrl)}" placeholder="https://..." />
+          </div>
+          <div class="form-group field-full">
+            <label class="form-label">Certificado probatorio — se abre en popup sin salir de tu web (PDF o imagen)</label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <input class="form-input" style="flex:1;min-width:200px;" data-cfield="documentUrl" value="${escapeAttr(cert.documentUrl || "")}" placeholder="assets/docs/certificado.pdf" />
+              <button class="btn btn-secondary btn-sm" type="button" data-upload-cert="${i}">Subir PDF / Imagen</button>
+            </div>
           </div>
         </div>
       </div>`
@@ -621,6 +712,10 @@
           markDirty(true);
         });
       });
+    });
+
+    list.querySelectorAll("[data-upload-cert]").forEach((btn) => {
+      btn.addEventListener("click", () => triggerInlineDocUpload("certifications", Number(btn.dataset.uploadCert), btn));
     });
 
     list.querySelectorAll("[data-del-cert]").forEach((btn) => {

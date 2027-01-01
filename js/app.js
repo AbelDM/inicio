@@ -100,8 +100,17 @@
     if (subjIn) subjIn.placeholder = t("formSubjectPh");
     if (msgIn) msgIn.placeholder = t("formMessagePh");
 
-    document.querySelectorAll(".lang-btn").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
+    const langCodeEl = document.getElementById("lang-current-code");
+    const langFlagEl = document.getElementById("lang-current-flag");
+    if (langCodeEl) langCodeEl.textContent = currentLang.toUpperCase();
+
+    document.querySelectorAll(".lang-option").forEach((btn) => {
+      const isMatch = btn.dataset.lang === currentLang;
+      btn.classList.toggle("is-active", isMatch);
+      if (isMatch && langFlagEl) {
+        const svg = btn.querySelector("svg");
+        if (svg) langFlagEl.innerHTML = svg.outerHTML;
+      }
     });
 
     const syncText = document.getElementById("github-sync-text");
@@ -115,12 +124,35 @@
     renderProjects();
   }
 
-  document.querySelectorAll(".lang-btn").forEach((btn) => {
+  const langDropBtn = document.getElementById("lang-dropdown-btn");
+  const langDropMenu = document.getElementById("lang-dropdown-menu");
+
+  function closeLangDropdown() {
+    if (!langDropMenu) return;
+    langDropMenu.hidden = true;
+    langDropBtn?.setAttribute("aria-expanded", "false");
+  }
+
+  langDropBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const nextHidden = !langDropMenu.hidden;
+    langDropMenu.hidden = nextHidden;
+    langDropBtn.setAttribute("aria-expanded", String(!nextHidden));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (langDropMenu && !langDropMenu.hidden && !e.target.closest(".lang-dropdown")) {
+      closeLangDropdown();
+    }
+  });
+
+  document.querySelectorAll(".lang-option").forEach((btn) => {
     btn.addEventListener("click", () => {
       const next = btn.dataset.lang;
       if (!window.I18N?.[next]) return;
       currentLang = next;
       localStorage.setItem("abeldm-lang", currentLang);
+      closeLangDropdown();
       applyTranslations();
     });
   });
@@ -225,13 +257,25 @@
     return /\.(mp4|webm|ogg)(\?.*)?$/i.test(String(url || ""));
   }
 
+  function isPdfFile(url) {
+    return /\.pdf(\?.*)?$/i.test(String(url || ""));
+  }
+
   function openMediaModal(title, url) {
     if (!mediaModal || !mediaStage) return;
     if (mediaModalTitle) mediaModalTitle.textContent = title || t("btnViewMedia");
 
+    const openTabLink = document.getElementById("media-open-tab");
+    if (openTabLink) {
+      openTabLink.href = url || "#";
+      openTabLink.hidden = !url;
+    }
+
     const ytId = getYouTubeId(url);
     if (ytId) {
       mediaStage.innerHTML = `<iframe src="https://www.youtube.com/embed/${escapeHtml(ytId)}?autoplay=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    } else if (isPdfFile(url)) {
+      mediaStage.innerHTML = `<iframe class="pdf-frame" src="${escapeHtml(url)}" title="${escapeHtml(title)}"></iframe>`;
     } else if (isVideoFile(url)) {
       mediaStage.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
     } else {
@@ -416,6 +460,8 @@
     return (words[0] || "AD").slice(0, 2).toUpperCase();
   }
 
+  const DOC_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+
   function renderExperience() {
     const container = document.getElementById("experience-timeline");
     if (!container) return;
@@ -438,10 +484,19 @@
               ? `<p class="exp-skills"><strong>${escapeHtml(t("skillsLabel"))}</strong> ${escapeHtml(item.tags.join(" · "))}</p>`
               : ""
           }
+          ${
+            item.documentUrl && item.documentUrl.trim()
+              ? `<button class="doc-proof-btn" type="button" data-doc-url="${escapeHtml(item.documentUrl.trim())}" data-doc-title="${escapeHtml(item.role)}">${DOC_ICON_SVG}<span>${escapeHtml(t("btnViewDoc"))}</span></button>`
+              : ""
+          }
         </div>
       </article>`
       )
       .join("");
+
+    container.querySelectorAll("[data-doc-url]").forEach((btn) => {
+      btn.addEventListener("click", () => openMediaModal(btn.dataset.docTitle, btn.dataset.docUrl));
+    });
   }
 
   function renderEducationAndCertifications() {
@@ -460,16 +515,26 @@
             </div>
             <p class="exp-org">${escapeHtml(item.degree)}</p>
             ${item.details ? `<p class="exp-desc">${escapeHtml(item.details)}</p>` : ""}
+            ${
+              item.documentUrl && item.documentUrl.trim()
+                ? `<button class="doc-proof-btn" type="button" data-doc-url="${escapeHtml(item.documentUrl.trim())}" data-doc-title="${escapeHtml(item.degree || item.institution)}">${DOC_ICON_SVG}<span>${escapeHtml(t("btnViewDoc"))}</span></button>`
+                : ""
+            }
           </div>
         </article>`
         )
         .join("");
+
+      eduEl.querySelectorAll("[data-doc-url]").forEach((btn) => {
+        btn.addEventListener("click", () => openMediaModal(btn.dataset.docTitle, btn.dataset.docUrl));
+      });
     }
 
     const certEl = document.getElementById("certifications-grid");
     if (certEl) {
       certEl.innerHTML = (DATA.certifications || [])
         .map((cert) => {
+          const hasDoc = Boolean(cert.documentUrl && cert.documentUrl.trim());
           const hasUrl = cert.credentialUrl && cert.credentialUrl.startsWith("http");
           return `
           <article class="cert-item">
@@ -482,7 +547,9 @@
               <div class="cert-meta">
                 ${cert.date ? `<span>${escapeHtml(cert.date)}</span>` : ""}
                 ${
-                  hasUrl
+                  hasDoc
+                    ? `<button class="doc-proof-btn" style="margin-top:0.2rem;" type="button" data-doc-url="${escapeHtml(cert.documentUrl.trim())}" data-doc-title="${escapeHtml(cert.name)}">${DOC_ICON_SVG}<span>${escapeHtml(t("btnViewCert"))}</span></button>`
+                    : hasUrl
                     ? `<a class="project-link" href="${escapeHtml(cert.credentialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("showCredential"))}</a>`
                     : ""
                 }
@@ -491,6 +558,10 @@
           </article>`;
         })
         .join("");
+
+      certEl.querySelectorAll("[data-doc-url]").forEach((btn) => {
+        btn.addEventListener("click", () => openMediaModal(btn.dataset.docTitle, btn.dataset.docUrl));
+      });
     }
   }
 

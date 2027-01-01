@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <!-- Clean LinkedIn-Style Top Navigation -->
@@ -80,39 +80,57 @@
       </nav>
 
       <div class="header-actions">
-        <!-- Real Inline SVG Flag Switcher (renders as true flags on all OSes including Windows) -->
-        <div class="lang-switcher" role="group" aria-label="Cambiar idioma">
-          <button class="lang-btn is-active" type="button" data-lang="es" title="Español (Perú)" aria-label="Español">
-            <svg class="flag-svg" viewBox="0 0 30 20" aria-hidden="true">
-              <rect width="10" height="20" x="0" fill="#D91023" />
-              <rect width="10" height="20" x="10" fill="#FFFFFF" />
-              <rect width="10" height="20" x="20" fill="#D91023" />
-            </svg>
+        <!-- Compact SVG Flag Dropdown -->
+        <div class="lang-dropdown">
+          <button id="lang-dropdown-btn" class="lang-dropdown-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Seleccionar idioma">
+            <span id="lang-current-flag">
+              <svg class="flag-svg" viewBox="0 0 30 20" aria-hidden="true">
+                <rect width="10" height="20" x="0" fill="#D91023" />
+                <rect width="10" height="20" x="10" fill="#FFFFFF" />
+                <rect width="10" height="20" x="20" fill="#D91023" />
+              </svg>
+            </span>
+            <span id="lang-current-code">ES</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
-          <button class="lang-btn" type="button" data-lang="en" title="English" aria-label="English">
-            <svg class="flag-svg" viewBox="0 0 30 20" aria-hidden="true">
-              <rect width="30" height="20" fill="#B22234" />
-              <rect width="30" height="2.2" y="2.2" fill="#FFFFFF" />
-              <rect width="30" height="2.2" y="6.6" fill="#FFFFFF" />
-              <rect width="30" height="2.2" y="11" fill="#FFFFFF" />
-              <rect width="30" height="2.2" y="15.4" fill="#FFFFFF" />
-              <rect width="13" height="11" fill="#3C3B6E" />
-            </svg>
-          </button>
-          <button class="lang-btn" type="button" data-lang="pt" title="Português" aria-label="Português">
-            <svg class="flag-svg" viewBox="0 0 30 20" aria-hidden="true">
-              <rect width="30" height="20" fill="#009C3B" />
-              <polygon points="15,2.5 27,10 15,17.5 3,10" fill="#FFDF00" />
-              <circle cx="15" cy="10" r="4" fill="#002776" />
-            </svg>
-          </button>
-          <button class="lang-btn" type="button" data-lang="it" title="Italiano" aria-label="Italiano">
-            <svg class="flag-svg" viewBox="0 0 30 20" aria-hidden="true">
-              <rect width="10" height="20" x="0" fill="#009246" />
-              <rect width="10" height="20" x="10" fill="#FFFFFF" />
-              <rect width="10" height="20" x="20" fill="#CE2B37" />
-            </svg>
-          </button>
+
+          <div id="lang-dropdown-menu" class="lang-dropdown-menu" role="listbox" hidden>
+            <button class="lang-option is-active" type="button" data-lang="es">
+              <svg class="flag-svg" viewBox="0 0 30 20" aria-hidden="true">
+                <rect width="10" height="20" x="0" fill="#D91023" />
+                <rect width="10" height="20" x="10" fill="#FFFFFF" />
+                <rect width="10" height="20" x="20" fill="#D91023" />
+              </svg>
+              <span>Español</span>
+            </button>
+            <button class="lang-option" type="button" data-lang="en">
+              <svg class="flag-svg" viewBox="0 0 30 20" aria-hidden="true">
+                <rect width="30" height="20" fill="#B22234" />
+                <rect width="30" height="2.2" y="2.2" fill="#FFFFFF" />
+                <rect width="30" height="2.2" y="6.6" fill="#FFFFFF" />
+                <rect width="30" height="2.2" y="11" fill="#FFFFFF" />
+                <rect width="30" height="2.2" y="15.4" fill="#FFFFFF" />
+                <rect width="13" height="11" fill="#3C3B6E" />
+              </svg>
+              <span>English</span>
+            </button>
+            <button class="lang-option" type="button" data-lang="pt">
+              <svg class="flag-svg" viewBox="0 0 30 20" aria-hidden="true">
+                <rect width="30" height="20" fill="#009C3B" />
+                <polygon points="15,2.5 27,10 15,17.5 3,10" fill="#FFDF00" />
+                <circle cx="15" cy="10" r="4" fill="#002776" />
+              </svg>
+              <span>Português</span>
+            </button>
+            <button class="lang-option" type="button" data-lang="it">
+              <svg class="flag-svg" viewBox="0 0 30 20" aria-hidden="true">
+                <rect width="10" height="20" x="0" fill="#009246" />
+                <rect width="10" height="20" x="10" fill="#FFFFFF" />
+                <rect width="10" height="20" x="20" fill="#CE2B37" />
+              </svg>
+              <span>Italiano</span>
+            </button>
+          </div>
         </div>
 
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Cambiar tema"></button>
@@ -192,10 +210,6 @@
                   <span class="stat-chip">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
                     <span id="stat-plugins">20+</span> <span data-i18n="statPlugins">plugins WordPress</span>
-                  </span>
-                  <span class="stat-chip">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span id="stat-years">10+</span> <span data-i18n="statYears">años en GitHub</span>
                   </span>
                 </div>
               </div>
@@ -526,12 +540,15 @@
     </div>
   </div>
 
-  <!-- Project Media Lightbox Popup (Image / Video / YouTube) -->
+  <!-- Project & Document Lightbox Popup (PDF / Image / Video / YouTube) -->
   <div id="media-modal" class="modal-overlay" hidden>
     <div class="modal-dialog is-media" role="dialog" aria-modal="true" aria-labelledby="media-modal-title">
       <div class="modal-header">
         <h2 id="media-modal-title" class="modal-title">Vista previa</h2>
-        <button id="media-modal-close" class="modal-close" type="button" aria-label="Cerrar">✕</button>
+        <div class="modal-header-actions">
+          <a id="media-open-tab" class="btn-text" href="#" target="_blank" rel="noopener noreferrer" hidden data-i18n="btnOpenTab">Abrir en pestaña ↗</a>
+          <button id="media-modal-close" class="modal-close" type="button" aria-label="Cerrar">✕</button>
+        </div>
       </div>
       <div class="modal-body">
         <div id="media-stage" class="media-stage"></div>
@@ -539,18 +556,27 @@
     </div>
   </div>
 
-  <!-- Floating WhatsApp Button -->
-  <a id="whatsapp-fab" class="whatsapp-fab" href="https://wa.me/51994447715?text=Hola%20Abel%2C%20te%20escribo%20desde%20tu%20sitio%20web." target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp al +51 994 447 715">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-    </svg>
-    <span>WhatsApp</span>
-  </a>
+  <!-- Stacked Floating Buttons: Contact above WhatsApp -->
+  <div class="fab-stack">
+    <button type="button" class="contact-fab" data-open-contact aria-label="Abrir ventana de contacto">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span data-i18n="fabContact">Contacto</span>
+    </button>
+
+    <a id="whatsapp-fab" class="whatsapp-fab" href="https://wa.me/51994447715?text=Hola%20Abel%2C%20te%20escribo%20desde%20tu%20sitio%20web." target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp al +51 994 447 715">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+      </svg>
+      <span>WhatsApp</span>
+    </a>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/i18n.js?v=8"></script>
-  <script src="js/data.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/i18n.js?v=9"></script>
+  <script src="js/data.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>
