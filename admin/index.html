@@ -254,8 +254,8 @@
 
             <div class="upload-box">
               <div class="form-group" style="margin:0;">
-                <label class="form-label" for="file-upload-input">Seleccionar archivo (JPG, PNG, WEBP o PDF — máx. 5 MB)</label>
-                <input id="file-upload-input" class="form-input" type="file" accept=".pdf,image/png,image/jpeg,image/webp" />
+                <label class="form-label" for="file-upload-input">Seleccionar archivo (JPG, PNG, WEBP, GIF, MP4, WEBM o PDF — máx. 5 MB)</label>
+                <input id="file-upload-input" class="form-input" type="file" accept=".pdf,image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" />
               </div>
 
               <div class="field-grid">
@@ -265,7 +265,7 @@
                     <option value="banner">Usar como imagen de portada (banner superior)</option>
                     <option value="avatar">Usar como mi foto de perfil / avatar</option>
                     <option value="cv">Usar como mi CV descargable (PDF)</option>
-                    <option value="none">Solo subir a assets/ y obtener enlace</option>
+                    <option value="none">Solo subir a assets/ (para imagen o video de un proyecto)</option>
                   </select>
                 </div>
                 <div class="form-group" style="margin:0;display:flex;align-items:flex-end;">
@@ -285,7 +285,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="../js/data.js?v=5"></script>
-  <script src="admin.js?v=2"></script>
+  <script src="../js/data.js?v=7"></script>
+  <script src="admin.js?v=3"></script>
 </body>
 </html>

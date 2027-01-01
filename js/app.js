@@ -1,6 +1,8 @@
 (() => {
   let DATA = window.PORTFOLIO_DATA;
   let GITHUB_USER = DATA.githubUsername || "AbelDM";
+  let currentLang = localStorage.getItem("abeldm-lang") || "es";
+  if (!window.I18N?.[currentLang]) currentLang = "es";
 
   const LANG_COLORS = {
     PHP: "#4F5D95",
@@ -14,10 +16,59 @@
     "C++": "#F34B7D"
   };
 
+  /* Brand colors & Simple Icons slugs matching "My stack technologies" */
+  const TECH_BADGES = {
+    javascript: { bg: "#323330", icon: "javascript", color: "F7DF1E" },
+    typescript: { bg: "#007ACC", icon: "typescript" },
+    react: { bg: "#20232A", icon: "react", color: "61DAFB" },
+    html5: { bg: "#E34F26", icon: "html5" },
+    css3: { bg: "#1572B6", icon: "css3" },
+    bootstrap: { bg: "#563D7C", icon: "bootstrap" },
+    jquery: { bg: "#0769AD", icon: "jquery" },
+    python: { bg: "#3776AB", icon: "python" },
+    php: { bg: "#777BB4", icon: "php" },
+    "node.js": { bg: "#339933", icon: "nodedotjs" },
+    java: { bg: "#B07219", icon: "openjdk" },
+    django: { bg: "#092E20", icon: "django" },
+    "django rest": { bg: "#A30000", icon: "django" },
+    flask: { bg: "#1F2937", icon: "flask" },
+    laravel: { bg: "#FF2D20", icon: "laravel" },
+    r: { bg: "#276DC3", icon: "r" },
+    "wordpress plugins": { bg: "#21759B", icon: "wordpress" },
+    wordpress: { bg: "#21759B", icon: "wordpress" },
+    "flutter / dart": { bg: "#02569B", icon: "flutter" },
+    flutter: { bg: "#02569B", icon: "flutter" },
+    dart: { bg: "#0175C2", icon: "dart" },
+    "python desktop": { bg: "#2B5B84", icon: "python" },
+    "seo técnico": { bg: "#0F766E", icon: "googlesearchconsole" },
+    postgresql: { bg: "#316192", icon: "postgresql" },
+    mysql: { bg: "#00618A", icon: "mysql" },
+    "sql server": { bg: "#CC2927", icon: "microsoftsqlserver" },
+    oracle: { bg: "#C74634", icon: "oracle" },
+    sqlite: { bg: "#07405E", icon: "sqlite" },
+    mongodb: { bg: "#13AA52", icon: "mongodb" },
+    "git & github": { bg: "#E44C30", icon: "git" },
+    git: { bg: "#E44C30", icon: "git" },
+    docker: { bg: "#2496ED", icon: "docker" },
+    "linux / ubuntu": { bg: "#E95420", icon: "ubuntu" },
+    linux: { bg: "#333333", icon: "linux" },
+    jira: { bg: "#0052CC", icon: "jira" },
+    trello: { bg: "#0079BF", icon: "trello" },
+    bitbucket: { bg: "#0052CC", icon: "bitbucket" },
+    sentry: { bg: "#362D59", icon: "sentry" },
+    arduino: { bg: "#00979D", icon: "arduino" }
+  };
+
   let allRepos = [...(DATA.fallbackRepos || [])];
   let activeFilter = "featured";
   let searchQuery = "";
   let showAllLimit = 6;
+  let isLiveSynced = false;
+
+  function t(key) {
+    const dict = window.I18N?.[currentLang] || window.I18N?.es || {};
+    return dict[key] ?? window.I18N?.es?.[key] ?? key;
+  }
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -26,6 +77,53 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
+
+  /* ------------------------------------------------------------------
+     Language Switcher (ES / EN / PT / IT)
+  ------------------------------------------------------------------ */
+  function applyTranslations() {
+    document.documentElement.lang = currentLang;
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      const val = t(key);
+      if (typeof val === "string") el.textContent = val;
+    });
+
+    const searchInput = document.getElementById("project-search");
+    if (searchInput) searchInput.placeholder = t("searchPlaceholder");
+
+    const nameIn = document.getElementById("contact-name");
+    const subjIn = document.getElementById("contact-subject");
+    const msgIn = document.getElementById("contact-message");
+    if (nameIn) nameIn.placeholder = t("formNamePh");
+    if (subjIn) subjIn.placeholder = t("formSubjectPh");
+    if (msgIn) msgIn.placeholder = t("formMessagePh");
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
+    });
+
+    const syncText = document.getElementById("github-sync-text");
+    if (syncText) {
+      syncText.textContent = isLiveSynced ? t("projectsSyncLive") : t("projectsSyncDefault");
+    }
+
+    renderProfileAndAbout();
+    renderExperience();
+    renderEducationAndCertifications();
+    renderProjects();
+  }
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.lang;
+      if (!window.I18N?.[next]) return;
+      currentLang = next;
+      localStorage.setItem("abeldm-lang", currentLang);
+      applyTranslations();
+    });
+  });
 
   /* ------------------------------------------------------------------
      Theme Management (LinkedIn Light Default + Dark Toggle)
@@ -78,8 +176,98 @@
     mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
   });
 
-  mobileNav?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", closeMobileMenu);
+  mobileNav?.querySelectorAll("a, button").forEach((el) => {
+    el.addEventListener("click", closeMobileMenu);
+  });
+
+  /* ------------------------------------------------------------------
+     About / GitHub Stats Tabs
+  ------------------------------------------------------------------ */
+  document.querySelectorAll("[data-about-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.aboutTab;
+      document.querySelectorAll("[data-about-tab]").forEach((b) => {
+        b.classList.toggle("is-active", b === btn);
+      });
+      const bioPanel = document.getElementById("about-tab-bio");
+      const statsPanel = document.getElementById("about-tab-stats");
+      if (bioPanel) bioPanel.hidden = target !== "bio";
+      if (statsPanel) statsPanel.hidden = target !== "stats";
+    });
+  });
+
+  /* ------------------------------------------------------------------
+     Contact Popup Modal & Media Lightbox Modal
+  ------------------------------------------------------------------ */
+  const contactModal = document.getElementById("contact-modal");
+  const mediaModal = document.getElementById("media-modal");
+  const mediaStage = document.getElementById("media-stage");
+  const mediaModalTitle = document.getElementById("media-modal-title");
+
+  function openContactModal() {
+    if (!contactModal) return;
+    contactModal.hidden = false;
+    document.getElementById("contact-name")?.focus();
+  }
+
+  function closeContactModal() {
+    if (contactModal) contactModal.hidden = true;
+  }
+
+  function getYouTubeId(url) {
+    const match = String(url || "").match(
+      /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+    );
+    return match ? match[1] : null;
+  }
+
+  function isVideoFile(url) {
+    return /\.(mp4|webm|ogg)(\?.*)?$/i.test(String(url || ""));
+  }
+
+  function openMediaModal(title, url) {
+    if (!mediaModal || !mediaStage) return;
+    if (mediaModalTitle) mediaModalTitle.textContent = title || t("btnViewMedia");
+
+    const ytId = getYouTubeId(url);
+    if (ytId) {
+      mediaStage.innerHTML = `<iframe src="https://www.youtube.com/embed/${escapeHtml(ytId)}?autoplay=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    } else if (isVideoFile(url)) {
+      mediaStage.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
+    } else {
+      mediaStage.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(title)}" />`;
+    }
+    mediaModal.hidden = false;
+  }
+
+  function closeMediaModal() {
+    if (!mediaModal) return;
+    mediaModal.hidden = true;
+    if (mediaStage) mediaStage.innerHTML = "";
+  }
+
+  document.querySelectorAll("[data-open-contact]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      openContactModal();
+    });
+  });
+
+  document.getElementById("contact-modal-close")?.addEventListener("click", closeContactModal);
+  contactModal?.addEventListener("click", (e) => {
+    if (e.target === contactModal) closeContactModal();
+  });
+
+  document.getElementById("media-modal-close")?.addEventListener("click", closeMediaModal);
+  mediaModal?.addEventListener("click", (e) => {
+    if (e.target === mediaModal) closeMediaModal();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeContactModal();
+      closeMediaModal();
+    }
   });
 
   /* ------------------------------------------------------------------
@@ -97,7 +285,7 @@
   }
 
   /* ------------------------------------------------------------------
-     Render Dynamic Profile, About, CV & Sidebar
+     Render Dynamic Profile, About, Banner & CV
   ------------------------------------------------------------------ */
   function renderProfileAndAbout() {
     const p = DATA.profile || {};
@@ -108,14 +296,14 @@
     const locEl = document.getElementById("profile-location-text");
     const avatarEl = document.getElementById("profile-avatar");
     const statPlugins = document.getElementById("stat-plugins");
-    const sidePlugins = document.getElementById("side-gh-plugins");
-    const sideGhUser = document.getElementById("side-gh-user");
     const openBox = document.getElementById("open-to-work-box");
     const heroCvBtn = document.getElementById("hero-cv-btn");
     const sideCvLink = document.getElementById("side-cv-link");
 
     if (nameEl && p.name) nameEl.textContent = p.name;
-    if (roleEl && p.role) roleEl.textContent = p.role;
+    if (roleEl) {
+      roleEl.textContent = currentLang === "es" && p.role ? p.role : t("headline");
+    }
     if (locEl && p.location) locEl.textContent = p.location;
     if (avatarEl && p.avatarUrl) avatarEl.src = p.avatarUrl;
 
@@ -135,9 +323,8 @@
         if (bannerCaption) bannerCaption.hidden = false;
       }
     }
+
     if (statPlugins && p.pluginsCount) statPlugins.textContent = p.pluginsCount;
-    if (sidePlugins && p.pluginsCount) sidePlugins.textContent = p.pluginsCount;
-    if (sideGhUser) sideGhUser.textContent = `@${GITHUB_USER}`;
     if (openBox) openBox.hidden = p.openToWork === false;
 
     const hasCv = Boolean(p.cvUrl && p.cvUrl.trim());
@@ -185,8 +372,12 @@
     }
 
     const aboutEl = document.getElementById("about-paragraphs");
-    if (aboutEl && Array.isArray(p.aboutParagraphs) && p.aboutParagraphs.length > 0) {
-      aboutEl.innerHTML = p.aboutParagraphs.map((txt) => `<p>${escapeHtml(txt)}</p>`).join("");
+    const translatedAbout = window.I18N?.[currentLang]?.aboutParagraphs;
+    const paragraphs = Array.isArray(translatedAbout) && translatedAbout.length > 0
+      ? translatedAbout
+      : p.aboutParagraphs || [];
+    if (aboutEl && paragraphs.length > 0) {
+      aboutEl.innerHTML = paragraphs.map((txt) => `<p>${escapeHtml(txt)}</p>`).join("");
     }
 
     const focusEl = document.getElementById("focus-list");
@@ -204,7 +395,7 @@
   }
 
   /* ------------------------------------------------------------------
-     Render Experience (LinkedIn Role List)
+     Render Experience, Education & Certifications
   ------------------------------------------------------------------ */
   function getInitials(text) {
     const words = String(text || "AD")
@@ -232,7 +423,7 @@
           <p class="exp-desc">${escapeHtml(item.description)}</p>
           ${
             Array.isArray(item.tags) && item.tags.length > 0
-              ? `<p class="exp-skills"><strong>Aptitudes:</strong> ${escapeHtml(item.tags.join(" · "))}</p>`
+              ? `<p class="exp-skills"><strong>${escapeHtml(t("skillsLabel"))}</strong> ${escapeHtml(item.tags.join(" · "))}</p>`
               : ""
           }
         </div>
@@ -241,14 +432,10 @@
       .join("");
   }
 
-  /* ------------------------------------------------------------------
-     Render Education + Licenses & Certifications
-  ------------------------------------------------------------------ */
   function renderEducationAndCertifications() {
     const eduEl = document.getElementById("education-list");
     if (eduEl) {
-      const items = DATA.education || [];
-      eduEl.innerHTML = items
+      eduEl.innerHTML = (DATA.education || [])
         .map(
           (item) => `
         <article class="exp-item">
@@ -266,8 +453,7 @@
 
     const certEl = document.getElementById("certifications-grid");
     if (certEl) {
-      const certs = DATA.certifications || [];
-      certEl.innerHTML = certs
+      certEl.innerHTML = (DATA.certifications || [])
         .map((cert) => {
           const hasUrl = cert.credentialUrl && cert.credentialUrl.startsWith("http");
           return `
@@ -282,7 +468,7 @@
                 ${cert.date ? `<span>${escapeHtml(cert.date)}</span>` : ""}
                 ${
                   hasUrl
-                    ? `<a class="project-link" href="${escapeHtml(cert.credentialUrl)}" target="_blank" rel="noopener noreferrer">Mostrar credencial ↗</a>`
+                    ? `<a class="project-link" href="${escapeHtml(cert.credentialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("showCredential"))}</a>`
                     : ""
                 }
               </div>
@@ -294,7 +480,7 @@
   }
 
   /* ------------------------------------------------------------------
-     Render Skills (LinkedIn Aptitudes)
+     Render Graphical Skills (My Stack Technologies Badges)
   ------------------------------------------------------------------ */
   function renderSkills() {
     const container = document.getElementById("skills-grid");
@@ -305,8 +491,17 @@
         (group) => `
       <div class="skill-group-row">
         <h3 class="skill-group-name">${escapeHtml(group.category)}</h3>
-        <ul class="skill-chips">
-          ${(group.items || []).map((skill) => `<li class="skill-chip">${escapeHtml(skill)}</li>`).join("")}
+        <ul class="skill-badges">
+          ${(group.items || [])
+            .map((skill) => {
+              const meta = TECH_BADGES[skill.toLowerCase()] || { bg: "#334155", icon: null };
+              const iconColor = meta.color || "ffffff";
+              const iconHtml = meta.icon
+                ? `<img class="skill-badge-icon" src="https://cdn.simpleicons.org/${meta.icon}/${iconColor}" alt="" loading="lazy" onerror="this.style.display='none'" />`
+                : "";
+              return `<li class="skill-badge" style="background-color:${meta.bg};">${iconHtml}<span>${escapeHtml(skill)}</span></li>`;
+            })
+            .join("")}
         </ul>
       </div>`
       )
@@ -361,13 +556,14 @@
   }
 
   /* ------------------------------------------------------------------
-     Projects (Custom + Live GitHub Repos)
+     Projects (Custom + Live GitHub Repos + Image/Video Lightbox)
   ------------------------------------------------------------------ */
   function formatDateShort(isoString) {
     if (!isoString) return "";
     const date = new Date(isoString);
     if (Number.isNaN(date.getTime())) return isoString;
-    return date.toLocaleDateString("es-PE", { month: "short", year: "numeric" });
+    const localeMap = { es: "es-PE", en: "en-US", pt: "pt-BR", it: "it-IT" };
+    return date.toLocaleDateString(localeMap[currentLang] || "es-PE", { month: "short", year: "numeric" });
   }
 
   function getCombinedRepos() {
@@ -376,6 +572,7 @@
       description: c.description,
       html_url: c.url || "",
       homepage: c.demoUrl || "",
+      mediaUrl: c.mediaUrl || "",
       language: c.language || "Web",
       stargazers_count: 0,
       fork: false,
@@ -428,6 +625,29 @@
     return list;
   }
 
+  function buildMediaThumb(repo) {
+    const media = (repo.mediaUrl || "").trim();
+    if (!media) return "";
+
+    const ytId = getYouTubeId(media);
+    const isVid = Boolean(ytId || isVideoFile(media));
+    const thumbImg = ytId
+      ? `<img src="https://img.youtube.com/vi/${escapeHtml(ytId)}/hqdefault.jpg" alt="${escapeHtml(repo.name)}" loading="lazy" />`
+      : isVideoFile(media)
+      ? `<video src="${escapeHtml(media)}" muted playsinline preload="metadata"></video>`
+      : `<img src="${escapeHtml(media)}" alt="${escapeHtml(repo.name)}" loading="lazy" />`;
+
+    const playOverlay = isVid
+      ? `<span class="project-play-badge" aria-hidden="true"><span class="play-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></span>`
+      : "";
+
+    return `
+      <button class="project-thumb" type="button" data-media-url="${escapeHtml(media)}" data-media-title="${escapeHtml(repo.name)}" aria-label="${escapeHtml(t("btnViewMedia"))}: ${escapeHtml(repo.name)}">
+        ${thumbImg}
+        ${playOverlay}
+      </button>`;
+  }
+
   function renderProjects() {
     const grid = document.getElementById("projects-grid");
     const countEl = document.getElementById("projects-count");
@@ -438,14 +658,15 @@
     const visible = filtered.slice(0, showAllLimit);
 
     if (countEl) {
-      countEl.textContent = `Mostrando ${visible.length} de ${filtered.length} proyectos`;
+      const fn = t("projectsShowing");
+      countEl.textContent = typeof fn === "function" ? fn(visible.length, filtered.length) : `${visible.length}/${filtered.length}`;
     }
     if (loadMoreBtn) {
       loadMoreBtn.hidden = filtered.length <= showAllLimit;
     }
 
     if (visible.length === 0) {
-      grid.innerHTML = `<div class="empty-state">No se encontraron proyectos que coincidan con tu búsqueda.</div>`;
+      grid.innerHTML = `<div class="empty-state">${escapeHtml(t("projectsEmpty"))}</div>`;
       return;
     }
 
@@ -459,11 +680,13 @@
             : "Repositorio público desarrollado por Abel DM en GitHub.";
         const hasDemo = repo.homepage && repo.homepage.startsWith("http");
         const hasCode = repo.html_url && repo.html_url.startsWith("http");
+        const hasMedia = Boolean(repo.mediaUrl && repo.mediaUrl.trim());
         const displayName = escapeHtml(repo.name).replace(/_/g, "_&#8203;");
 
         return `
         <article class="project-card">
           <div>
+            ${buildMediaThumb(repo)}
             <div class="project-top">
               <h3 class="project-name">${displayName}</h3>
               <span class="project-date">${escapeHtml(formatDateShort(repo.updated_at))}</span>
@@ -476,6 +699,11 @@
               ${escapeHtml(lang)}
             </span>
             <div class="project-links">
+              ${
+                hasMedia
+                  ? `<button class="project-link" type="button" data-media-url="${escapeHtml(repo.mediaUrl)}" data-media-title="${escapeHtml(repo.name)}">${escapeHtml(t("btnViewMedia"))}</button>`
+                  : ""
+              }
               ${hasDemo ? `<a class="project-link" href="${escapeHtml(repo.homepage)}" target="_blank" rel="noopener noreferrer">Demo ↗</a>` : ""}
               ${hasCode ? `<a class="project-link" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>` : ""}
             </div>
@@ -483,6 +711,12 @@
         </article>`;
       })
       .join("");
+
+    grid.querySelectorAll("[data-media-url]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openMediaModal(btn.dataset.mediaTitle, btn.dataset.mediaUrl);
+      });
+    });
   }
 
   document.querySelectorAll(".filter-btn").forEach((btn) => {
@@ -515,7 +749,7 @@
   ------------------------------------------------------------------ */
   async function syncGitHub(isManual = false) {
     const syncText = document.getElementById("github-sync-text");
-    if (syncText && isManual) syncText.textContent = "Sincronizando con GitHub...";
+    if (syncText && isManual) syncText.textContent = t("projectsSyncing");
 
     try {
       const [userRes, reposRes] = await Promise.all([
@@ -528,12 +762,10 @@
       const [user, repos] = await Promise.all([userRes.json(), reposRes.json()]);
 
       const statRepos = document.getElementById("stat-repos");
-      const sideRepos = document.getElementById("side-gh-repos");
       const statYears = document.getElementById("stat-years");
 
-      if (typeof user.public_repos === "number") {
-        if (statRepos) statRepos.textContent = String(user.public_repos);
-        if (sideRepos) sideRepos.textContent = String(user.public_repos);
+      if (typeof user.public_repos === "number" && statRepos) {
+        statRepos.textContent = String(user.public_repos);
       }
       if (statYears && user.created_at) {
         const years = Math.max(1, new Date().getFullYear() - new Date(user.created_at).getFullYear());
@@ -546,35 +778,26 @@
         renderProjects();
       }
 
-      if (syncText) syncText.textContent = `Sincronizado en vivo con GitHub (@${GITHUB_USER})`;
-      if (isManual) showToast("Proyectos actualizados desde GitHub");
+      isLiveSynced = true;
+      if (syncText) syncText.textContent = t("projectsSyncLive");
+      if (isManual) showToast(t("toastGhUpdated"));
     } catch {
-      if (syncText) syncText.textContent = `Sincronizado con GitHub (@${GITHUB_USER})`;
-      if (isManual) showToast("Mostrando respaldo sincronizado de GitHub");
+      if (syncText) syncText.textContent = t("projectsSyncDefault");
+      if (isManual) showToast(t("toastGhFallback"));
     }
   }
 
   document.getElementById("sync-github-btn")?.addEventListener("click", () => syncGitHub(true));
 
   /* ------------------------------------------------------------------
-     Contact & Copy Actions
+     Contact Form & Email Copy
   ------------------------------------------------------------------ */
   document.getElementById("copy-email-btn")?.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(DATA.profile.email);
-      showToast("Correo copiado al portapapeles");
+      showToast(t("toastEmailCopied"));
     } catch {
       showToast(DATA.profile.email);
-    }
-  });
-
-  document.getElementById("copy-url-btn")?.addEventListener("click", async () => {
-    const url = "https://abeldm.github.io/inicio/";
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast("Enlace del perfil copiado");
-    } catch {
-      showToast(url);
     }
   });
 
@@ -592,6 +815,7 @@
     ].filter(Boolean);
 
     const url = `https://wa.me/${DATA.profile.whatsappNumber}?text=${encodeURIComponent(parts.join("\n"))}`;
+    closeContactModal();
     window.open(url, "_blank", "noopener,noreferrer");
   });
 
@@ -599,7 +823,7 @@
      Nav Scroll Spy
   ------------------------------------------------------------------ */
   if ("IntersectionObserver" in window) {
-    const navLinks = document.querySelectorAll(".nav-desktop .nav-link");
+    const navLinks = document.querySelectorAll(".nav-desktop a.nav-link");
     const sections = document.querySelectorAll("main section[id]");
     const spyObserver = new IntersectionObserver(
       (entries) => {
@@ -653,12 +877,9 @@
     if (yearFooter) yearFooter.textContent = String(new Date().getFullYear());
 
     await loadPortfolioJson();
-    renderProfileAndAbout();
-    renderExperience();
-    renderEducationAndCertifications();
     renderSkills();
     renderLanguageBreakdown(allRepos);
-    renderProjects();
+    applyTranslations();
     syncGitHub(false);
   }
 

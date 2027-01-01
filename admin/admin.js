@@ -386,6 +386,10 @@
             <label class="form-label">Fecha (YYYY-MM)</label>
             <input class="form-input mono" data-pfield="date" value="${escapeAttr(proj.date)}" placeholder="2027-01" />
           </div>
+          <div class="form-group">
+            <label class="form-label">Imagen o Video (URL, YouTube o assets/...)</label>
+            <input class="form-input" data-pfield="mediaUrl" value="${escapeAttr(proj.mediaUrl || "")}" placeholder="assets/demo.png o https://youtu.be/..." />
+          </div>
           <div class="form-group field-full">
             <label class="form-label">Descripción</label>
             <textarea class="form-textarea" rows="2" data-pfield="description">${escapeAttr(proj.description)}</textarea>

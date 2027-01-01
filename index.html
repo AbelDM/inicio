@@ -8,18 +8,19 @@
   <meta name="author" content="Abel DM" />
 
   <meta property="og:title" content="Abel DM — Ingeniero de Sistemas | Desarrollador Frontend &amp; Full-Stack" />
-  <meta property="og:description" content="Perfil profesional con experiencia, habilidades, proyectos sincronizados con GitHub, CV descargable y contacto directo por WhatsApp." />
+  <meta property="og:description" content="Perfil profesional con experiencia, educación, certificaciones, habilidades, proyectos sincronizados con GitHub y CV descargable." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://abeldm.github.io/inicio/" />
   <meta property="og:image" content="https://avatars.githubusercontent.com/u/20391317?v=4" />
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230a66c2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='800' font-size='28'%3EAD%3C/text%3E%3C/svg%3E" />
+  <!-- Custom Geometric Logo Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230a66c2'/%3E%3Cstop offset='100%25' stop-color='%23004182'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M16 44L26 20h5l10 24h-5.4l-2-5.4h-10.2l-2 5.4H16zm9.2-10h6.6l-3.3-9-3.3 9z' fill='%23ffffff'/%3E%3Cpath d='M42 22l7 10-7 10' fill='none' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=6" />
+  <link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
   <!-- LinkedIn-Style Top Navigation -->
@@ -27,7 +28,18 @@
     <div class="container header-inner">
       <div class="header-left">
         <a href="#inicio" class="brand" aria-label="Inicio — Abel DM">
-          <span class="brand-badge" aria-hidden="true">AD</span>
+          <!-- Custom Abel DM Geometric Logo -->
+          <svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="abelLogoGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0a66c2" />
+                <stop offset="100%" stop-color="#004182" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="14" fill="url(#abelLogoGrad)" />
+            <path d="M15 44L25 20h5l10 24h-5.4l-2-5.4h-10.2l-2 5.4H15zm9.2-10h6.6l-3.3-9-3.3 9z" fill="#ffffff" />
+            <path d="M42 22l7 10-7 10" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
           <span>Abel DM</span>
         </a>
 
@@ -43,35 +55,43 @@
       <nav class="nav-desktop" aria-label="Navegación principal">
         <a href="#inicio" class="nav-link is-active">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>Inicio</span>
+          <span data-i18n="navHome">Inicio</span>
         </a>
         <a href="#acerca" class="nav-link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
-          <span>Acerca de</span>
+          <span data-i18n="navAbout">Acerca de</span>
         </a>
         <a href="#proyectos" class="nav-link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          <span>Proyectos</span>
+          <span data-i18n="navProjects">Proyectos</span>
         </a>
         <a href="#experiencia" class="nav-link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-          <span>Experiencia</span>
+          <span data-i18n="navExperience">Experiencia</span>
         </a>
         <a href="#educacion" class="nav-link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-          <span>Educación</span>
+          <span data-i18n="navEducation">Educación</span>
         </a>
         <a href="#habilidades" class="nav-link">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span>Aptitudes</span>
+          <span data-i18n="navSkills">Aptitudes</span>
         </a>
-        <a href="#contacto" class="nav-link">
+        <button type="button" class="nav-link" data-open-contact>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span>Contacto</span>
-        </a>
+          <span data-i18n="navContact">Contacto</span>
+        </button>
       </nav>
 
       <div class="header-actions">
+        <!-- Language Flag Switcher -->
+        <div class="lang-switcher" role="group" aria-label="Cambiar idioma">
+          <button class="lang-btn is-active" type="button" data-lang="es" title="Español">🇵🇪</button>
+          <button class="lang-btn" type="button" data-lang="en" title="English">🇺🇸</button>
+          <button class="lang-btn" type="button" data-lang="pt" title="Português">🇧🇷</button>
+          <button class="lang-btn" type="button" data-lang="it" title="Italiano">🇮🇹</button>
+        </div>
+
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Cambiar tema"></button>
         <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-mobile">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -86,14 +106,14 @@
 
   <!-- Mobile Drawer -->
   <nav id="nav-mobile" class="nav-mobile" aria-label="Navegación móvil">
-    <a href="#inicio">Inicio</a>
-    <a href="#acerca">Acerca de mí</a>
-    <a href="#proyectos">Proyectos</a>
-    <a href="#experiencia">Experiencia</a>
-    <a href="#educacion">Educación y Certificaciones</a>
-    <a href="#habilidades">Habilidades</a>
-    <a href="#contacto">Contacto</a>
-    <a href="admin/">Panel Admin</a>
+    <a href="#inicio" data-i18n="navHome">Inicio</a>
+    <a href="#acerca" data-i18n="navAbout">Acerca de</a>
+    <a href="#proyectos" data-i18n="navProjects">Proyectos</a>
+    <a href="#experiencia" data-i18n="navExperience">Experiencia</a>
+    <a href="#educacion" data-i18n="navEducation">Educación</a>
+    <a href="#habilidades" data-i18n="navSkills">Aptitudes</a>
+    <button type="button" style="text-align:left;padding:0.85rem 1rem;font-weight:600;" data-open-contact data-i18n="navContact">Contacto</button>
+    <a href="admin/" data-i18n="navAdmin">Panel Admin</a>
   </nav>
 
   <!-- Main 2-Column LinkedIn Layout -->
@@ -135,15 +155,15 @@
                 <div class="profile-meta-line">
                   <span id="profile-location-text">Lima, Perú</span>
                   <span aria-hidden="true">·</span>
-                  <a href="#contacto" class="meta-link">Información de contacto</a>
+                  <button type="button" class="meta-link" data-open-contact data-i18n="contactInfoLink">Información de contacto</button>
                 </div>
 
                 <div class="profile-stats-line">
-                  <span><span id="stat-repos">56</span> repositorios públicos</span>
+                  <span><span id="stat-repos">56</span> <span data-i18n="statRepos">repositorios públicos</span></span>
                   <span aria-hidden="true">·</span>
-                  <span><span id="stat-plugins">20+</span> plugins WordPress</span>
+                  <span><span id="stat-plugins">20+</span> <span data-i18n="statPlugins">plugins WordPress</span></span>
                   <span aria-hidden="true">·</span>
-                  <span><span id="stat-years">10+</span> años en GitHub</span>
+                  <span><span id="stat-years">10+</span> <span data-i18n="statYears">años en GitHub</span></span>
                 </div>
               </div>
 
@@ -153,55 +173,63 @@
                   <span>Ecosistema WordPress</span>
                 </div>
                 <div class="affiliation-item">
-                  <span class="affiliation-badge">IS</span>
-                  <span>Ingeniería de Sistemas</span>
+                  <span class="affiliation-badge">UA</span>
+                  <span>Universidad Autónoma</span>
                 </div>
               </div>
             </div>
 
             <div class="profile-cta-row">
-              <a id="hero-whatsapp-cta" class="btn btn-whatsapp" href="https://wa.me/51994447715?text=Hola%20Abel%2C%20vi%20tu%20perfil%20y%20me%20gustar%C3%ADa%20conversar%20contigo." target="_blank" rel="noopener noreferrer">
+              <a id="hero-whatsapp-cta" class="btn btn-whatsapp" href="https://wa.me/51994447715?text=Hola%20Abel%2C%20vi%20tu%20perfil%20y%20me%20gustar%C3%ADa%20conversar%20contigo." target="_blank" rel="noopener noreferrer" data-i18n="ctaWhatsapp">
                 Contactar por WhatsApp
               </a>
-              <a id="hero-cv-btn" class="btn btn-primary" href="assets/CV-ESP-ENG-SYSTEM-ENGINEER-FRONTEND---ABELDM.pdf" target="_blank" rel="noopener noreferrer">
+              <a id="hero-cv-btn" class="btn btn-primary" href="assets/CV-ESP-ENG-SYSTEM-ENGINEER-FRONTEND---ABELDM.pdf" target="_blank" rel="noopener noreferrer" data-i18n="ctaCv">
                 Descargar CV (PDF) ↗
               </a>
-              <a id="hero-github-cta" class="btn btn-outline-primary" href="https://github.com/AbelDM" target="_blank" rel="noopener noreferrer">
+              <button type="button" class="btn btn-outline-primary" data-open-contact data-i18n="ctaMessage">
+                Enviar mensaje
+              </button>
+              <a id="hero-github-cta" class="btn btn-secondary" href="https://github.com/AbelDM" target="_blank" rel="noopener noreferrer" data-i18n="ctaGithub">
                 Ver GitHub ↗
               </a>
-              <a class="btn btn-secondary" href="#proyectos">Proyectos</a>
             </div>
 
             <div id="open-to-work-box" class="open-to-work-box">
-              <p class="otw-title">Disponible para proyectos y oportunidades</p>
-              <p class="otw-roles">Roles de Frontend Developer, Full-Stack Developer, Desarrollador WordPress / PHP y Apps Móviles</p>
+              <p class="otw-title" data-i18n="otwTitle">Disponible para proyectos y oportunidades</p>
+              <p class="otw-roles" data-i18n="otwRoles">Roles de Frontend Developer, Full-Stack Developer, Desarrollador WordPress / PHP y Apps Móviles</p>
             </div>
           </div>
         </section>
 
-        <!-- 2. Acerca de mí -->
+        <!-- 2. Acerca de mí + Tab de Estadísticas GitHub -->
         <section id="acerca" class="li-card">
           <div class="card-body">
             <div class="card-header">
-              <h2 class="card-title">Acerca de</h2>
+              <h2 class="card-title" data-i18n="aboutTitle">Acerca de</h2>
+              <div class="card-tabs" role="tablist" aria-label="Vistas de Acerca de">
+                <button class="card-tab-btn is-active" type="button" data-about-tab="bio" data-i18n="tabAbout">Sobre mí</button>
+                <button class="card-tab-btn" type="button" data-about-tab="stats" data-i18n="tabStats">Estadísticas GitHub</button>
+              </div>
             </div>
 
-            <div id="about-paragraphs" class="about-text">
-              <p>
-                Soy Ingeniero de Sistemas y desarrollador radicado en Lima, Perú. Diseño y construyo soluciones de software que resuelven problemas operativos reales: arquitectura limpia, código mantenible y interfaces directas pensadas para el usuario final.
-              </p>
-              <p>
-                Mi experiencia abarca desde desarrollo Frontend con JavaScript, TypeScript y React hasta la creación de un ecosistema de más de 20 plugins personalizados para WordPress, apps móviles con Flutter/Dart y software de automatización y datos con Python, SQL y R.
-              </p>
+            <!-- Tab Panel: Bio -->
+            <div id="about-tab-bio">
+              <div id="about-paragraphs" class="about-text">
+                <p>
+                  Soy Ingeniero de Sistemas y desarrollador radicado en Lima, Perú. Diseño y construyo soluciones de software que resuelven problemas operativos reales: arquitectura limpia, código mantenible y interfaces directas pensadas para el usuario final.
+                </p>
+                <p>
+                  Mi experiencia abarca desde desarrollo Frontend con JavaScript, TypeScript y React hasta la creación de un ecosistema de más de 20 plugins personalizados para WordPress, apps móviles con Flutter/Dart y software de automatización y datos con Python, SQL y R.
+                </p>
+              </div>
+              <div id="focus-list" class="focus-strip"></div>
             </div>
 
-            <div id="focus-list" class="focus-strip"></div>
-
-            <!-- GitHub Profile Charts from AbelDM/AbelDM -->
-            <div class="gh-charts-block">
+            <!-- Tab Panel: GitHub Stats (AbelDM/AbelDM) -->
+            <div id="about-tab-stats" hidden>
               <div class="edu-subtitle-row">
-                <h3 class="edu-subtitle">Estadísticas y logros en GitHub</h3>
-                <a class="btn-text" href="https://github.com/AbelDM/AbelDM" target="_blank" rel="noopener noreferrer">Ver repo AbelDM/AbelDM ↗</a>
+                <h3 class="edu-subtitle" data-i18n="ghStatsTitle">Estadísticas y logros en GitHub</h3>
+                <a class="btn-text" href="https://github.com/AbelDM/AbelDM" target="_blank" rel="noopener noreferrer" data-i18n="ghRepoLink">Ver repo AbelDM/AbelDM ↗</a>
               </div>
 
               <div class="gh-charts-grid">
@@ -222,25 +250,25 @@
           </div>
         </section>
 
-        <!-- 3. Proyectos (Destacados + GitHub Sync) -->
+        <!-- 3. Proyectos (con soporte de Imagen / Video y Popup) -->
         <section id="proyectos" class="li-card">
           <div class="card-body">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Proyectos</h2>
+                <h2 class="card-title" data-i18n="projectsTitle">Proyectos</h2>
                 <p id="github-sync-text" class="card-subtitle">Sincronizado con GitHub (@AbelDM)</p>
               </div>
-              <button id="sync-github-btn" class="btn btn-secondary btn-sm" type="button">↻ Actualizar GitHub</button>
+              <button id="sync-github-btn" class="btn btn-secondary btn-sm" type="button" data-i18n="btnRefreshGh">↻ Actualizar GitHub</button>
             </div>
 
             <div class="projects-toolbar">
               <div class="filter-tabs" role="tablist" aria-label="Filtrar proyectos">
-                <button class="filter-btn is-active" type="button" data-filter="featured">Destacados</button>
-                <button class="filter-btn" type="button" data-filter="all">Todos</button>
-                <button class="filter-btn" type="button" data-filter="wordpress">WordPress / PHP</button>
-                <button class="filter-btn" type="button" data-filter="web">Web / JS &amp; TS</button>
-                <button class="filter-btn" type="button" data-filter="python">Python</button>
-                <button class="filter-btn" type="button" data-filter="mobile">Móvil / Dart</button>
+                <button class="filter-btn is-active" type="button" data-filter="featured" data-i18n="filterFeatured">Destacados</button>
+                <button class="filter-btn" type="button" data-filter="all" data-i18n="filterAll">Todos</button>
+                <button class="filter-btn" type="button" data-filter="wordpress" data-i18n="filterWp">WordPress / PHP</button>
+                <button class="filter-btn" type="button" data-filter="web" data-i18n="filterWeb">Web / JS &amp; TS</button>
+                <button class="filter-btn" type="button" data-filter="python" data-i18n="filterPython">Python</button>
+                <button class="filter-btn" type="button" data-filter="mobile" data-i18n="filterMobile">Móvil / Dart</button>
               </div>
             </div>
 
@@ -249,19 +277,19 @@
             <div class="projects-footer-bar">
               <span id="projects-count" class="projects-count"></span>
               <div style="display:flex;gap:0.5rem;align-items:center;">
-                <button id="load-more-projects" class="btn btn-secondary btn-sm" type="button" hidden>Mostrar más</button>
-                <a class="btn-text" href="https://github.com/AbelDM?tab=repositories" target="_blank" rel="noopener noreferrer">Ver todos en GitHub →</a>
+                <button id="load-more-projects" class="btn btn-secondary btn-sm" type="button" hidden data-i18n="btnLoadMore">Mostrar más</button>
+                <a class="btn-text" href="https://github.com/AbelDM?tab=repositories" target="_blank" rel="noopener noreferrer" data-i18n="btnAllGithub">Ver todos en GitHub →</a>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 4. Experiencia -->
+        <!-- 4. Experiencia (solo experiencia laboral) -->
         <section id="experiencia" class="li-card">
           <div class="card-body">
             <div class="card-header">
-              <h2 class="card-title">Experiencia</h2>
-              <a id="exp-linkedin-link" class="btn-text" href="https://www.linkedin.com/in/abeldm/" target="_blank" rel="noopener noreferrer">Ver en LinkedIn ↗</a>
+              <h2 class="card-title" data-i18n="expTitle">Experiencia</h2>
+              <a id="exp-linkedin-link" class="btn-text" href="https://www.linkedin.com/in/abeldm/" target="_blank" rel="noopener noreferrer" data-i18n="viewLinkedin">Ver en LinkedIn ↗</a>
             </div>
 
             <div id="experience-timeline" class="exp-list"></div>
@@ -272,83 +300,48 @@
         <section id="educacion" class="li-card">
           <div class="card-body">
             <div class="card-header">
-              <h2 class="card-title">Educación</h2>
-              <a class="btn-text" href="https://www.linkedin.com/in/abeldm/details/education/" target="_blank" rel="noopener noreferrer">Ver en LinkedIn ↗</a>
+              <h2 class="card-title" data-i18n="eduTitle">Educación</h2>
+              <a class="btn-text" href="https://www.linkedin.com/in/abeldm/details/education/" target="_blank" rel="noopener noreferrer" data-i18n="viewLinkedin">Ver en LinkedIn ↗</a>
             </div>
 
             <div id="education-list" class="exp-list"></div>
 
             <div class="edu-subdivider">
               <div class="edu-subtitle-row">
-                <h3 class="edu-subtitle">Licencias y certificaciones</h3>
-                <a class="btn-text" href="https://www.linkedin.com/in/abeldm/details/certifications/" target="_blank" rel="noopener noreferrer">Ver todas en LinkedIn ↗</a>
+                <h3 class="edu-subtitle" data-i18n="certsTitle">Licencias y certificaciones</h3>
+                <a class="btn-text" href="https://www.linkedin.com/in/abeldm/details/certifications/" target="_blank" rel="noopener noreferrer" data-i18n="certsAllLinkedin">Ver todas en LinkedIn ↗</a>
               </div>
               <div id="certifications-grid" class="cert-grid"></div>
             </div>
           </div>
         </section>
 
-        <!-- 6. Habilidades / Aptitudes -->
+        <!-- 6. Habilidades y Aptitudes (Gráfico estilo My Stack Technologies) -->
         <section id="habilidades" class="li-card">
           <div class="card-body">
             <div class="card-header">
-              <h2 class="card-title">Habilidades y aptitudes</h2>
+              <h2 class="card-title" data-i18n="skillsTitle">Habilidades y aptitudes</h2>
             </div>
 
             <div id="skills-grid" class="skills-list"></div>
 
             <div class="lang-summary">
               <div class="lang-summary-head">
-                <h3 class="lang-summary-title">Lenguajes principales en GitHub</h3>
-                <span class="lang-summary-note">Repositorios públicos de @AbelDM</span>
+                <h3 class="lang-summary-title" data-i18n="skillsLangTitle">Lenguajes principales en GitHub</h3>
+                <span class="lang-summary-note" data-i18n="skillsLangNote">Repositorios públicos de @AbelDM</span>
               </div>
               <div id="github-lang-bar" class="lang-bar" role="img" aria-label="Distribución de lenguajes en GitHub"></div>
               <ul id="github-lang-legend" class="lang-legend"></ul>
             </div>
           </div>
         </section>
-
-        <!-- 6. Contacto Directo -->
-        <section id="contacto" class="li-card">
-          <div class="card-body">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Enviar un mensaje</h2>
-                <p class="card-subtitle">Redacta tu consulta y se abrirá directamente en mi WhatsApp (+51 994 447 715).</p>
-              </div>
-            </div>
-
-            <form id="whatsapp-contact-form">
-              <div class="form-grid">
-                <div>
-                  <label class="form-label" for="contact-name">Tu nombre</label>
-                  <input id="contact-name" class="form-input" type="text" placeholder="Ej. Carlos Mendoza" required />
-                </div>
-                <div>
-                  <label class="form-label" for="contact-subject">Asunto</label>
-                  <input id="contact-subject" class="form-input" type="text" placeholder="Proyecto web, plugin WordPress, empleo..." />
-                </div>
-                <div class="form-full">
-                  <label class="form-label" for="contact-message">Mensaje</label>
-                  <textarea id="contact-message" class="form-textarea" placeholder="Cuéntame en qué te puedo ayudar..." required></textarea>
-                </div>
-              </div>
-
-              <div class="form-actions">
-                <button id="send-whatsapp-btn" class="btn btn-whatsapp" type="submit">Enviar por WhatsApp ↗</button>
-                <a id="contact-email-mailto" class="btn btn-secondary" href="mailto:abeldaza1991@gmail.com">Enviar por correo</a>
-              </div>
-            </form>
-          </div>
-        </section>
       </div>
 
-      <!-- RIGHT SIDEBAR COLUMN (Classic LinkedIn Utility Rail) -->
-      <aside class="side-column" aria-label="Información de contacto y accesos rápidos">
-        <!-- Contacto & CV Card -->
+      <!-- RIGHT SIDEBAR COLUMN (Solo Información de contacto) -->
+      <aside class="side-column" aria-label="Información de contacto">
         <div class="li-card">
           <div class="side-card-body">
-            <h2 class="side-title">Información de contacto</h2>
+            <h2 class="side-title" data-i18n="sideContactTitle">Información de contacto</h2>
             <div class="contact-list">
               <a id="contact-whatsapp-card" class="contact-row" href="https://wa.me/51994447715?text=Hola%20Abel%2C%20te%20contacto%20desde%20tu%20sitio%20web." target="_blank" rel="noopener noreferrer">
                 <div class="contact-row-left">
@@ -395,11 +388,11 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                   </span>
                   <div style="min-width:0;">
-                    <p class="contact-row-label">Correo</p>
+                    <p class="contact-row-label" data-i18n="sideEmailLabel">Correo</p>
                     <p id="side-email-value" class="contact-row-val">abeldaza1991@gmail.com</p>
                   </div>
                 </div>
-                <button id="copy-email-btn" class="btn-text" type="button">Copiar</button>
+                <button id="copy-email-btn" class="btn-text" type="button" data-i18n="btnCopy">Copiar</button>
               </div>
 
               <a id="side-cv-link" class="contact-row" href="assets/CV-ESP-ENG-SYSTEM-ENGINEER-FRONTEND---ABELDM.pdf" target="_blank" rel="noopener noreferrer">
@@ -408,43 +401,12 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                   </span>
                   <div style="min-width:0;">
-                    <p class="contact-row-label">Currículum Vitae</p>
-                    <p class="contact-row-val">Descargar PDF</p>
+                    <p class="contact-row-label" data-i18n="sideCvLabel">Currículum Vitae</p>
+                    <p class="contact-row-val" data-i18n="sideCvDownload">Descargar PDF</p>
                   </div>
                 </div>
                 <span class="project-link">↓</span>
               </a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Perfil Público & Idioma / Resumen Card -->
-        <div class="li-card">
-          <div class="side-card-body">
-            <h2 class="side-title">Perfil público y URL</h2>
-            <p class="side-url">https://abeldm.github.io/inicio/</p>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-              <button id="copy-url-btn" class="btn btn-secondary btn-sm" type="button">Copiar enlace</button>
-              <a href="admin/" class="btn btn-secondary btn-sm">Administrar perfil</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Resumen Técnico -->
-        <div class="li-card">
-          <div class="side-card-body">
-            <h2 class="side-title">Actividad en GitHub</h2>
-            <div class="side-meta-row">
-              <span>Usuario</span>
-              <span id="side-gh-user" class="side-meta-val">@AbelDM</span>
-            </div>
-            <div class="side-meta-row">
-              <span>Repositorios públicos</span>
-              <span id="side-gh-repos" class="side-meta-val">56</span>
-            </div>
-            <div class="side-meta-row">
-              <span>Plugins WordPress</span>
-              <span id="side-gh-plugins" class="side-meta-val">20+</span>
             </div>
           </div>
         </div>
@@ -459,6 +421,56 @@
     </div>
   </main>
 
+  <!-- Contact Popup Modal -->
+  <div id="contact-modal" class="modal-overlay" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+      <div class="modal-header">
+        <h2 id="contact-modal-title" class="modal-title" data-i18n="modalContactTitle">Contacto directo</h2>
+        <button id="contact-modal-close" class="modal-close" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="card-subtitle" style="margin-bottom:1rem;" data-i18n="modalContactSub">
+          Escríbeme por WhatsApp (+51 994 447 715) o usa cualquiera de mis canales.
+        </p>
+
+        <form id="whatsapp-contact-form">
+          <div class="form-grid">
+            <div>
+              <label class="form-label" for="contact-name" data-i18n="formName">Tu nombre</label>
+              <input id="contact-name" class="form-input" type="text" placeholder="Ej. Carlos Mendoza" required />
+            </div>
+            <div>
+              <label class="form-label" for="contact-subject" data-i18n="formSubject">Asunto</label>
+              <input id="contact-subject" class="form-input" type="text" placeholder="Proyecto web, plugin WordPress, empleo..." />
+            </div>
+            <div class="form-full">
+              <label class="form-label" for="contact-message" data-i18n="formMessage">Mensaje</label>
+              <textarea id="contact-message" class="form-textarea" placeholder="Cuéntame en qué te puedo ayudar..." required></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="send-whatsapp-btn" class="btn btn-whatsapp" type="submit" data-i18n="btnSendWa">Enviar por WhatsApp ↗</button>
+            <a id="contact-email-mailto" class="btn btn-secondary" href="mailto:abeldaza1991@gmail.com" data-i18n="btnSendEmail">Enviar por correo</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Media Lightbox Popup (Image / Video / YouTube) -->
+  <div id="media-modal" class="modal-overlay" hidden>
+    <div class="modal-dialog is-media" role="dialog" aria-modal="true" aria-labelledby="media-modal-title">
+      <div class="modal-header">
+        <h2 id="media-modal-title" class="modal-title">Vista previa</h2>
+        <button id="media-modal-close" class="modal-close" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="media-stage" class="media-stage"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating WhatsApp Button -->
   <a id="whatsapp-fab" class="whatsapp-fab" href="https://wa.me/51994447715?text=Hola%20Abel%2C%20te%20escribo%20desde%20tu%20sitio%20web." target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp al +51 994 447 715">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -469,7 +481,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/i18n.js?v=7"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>
