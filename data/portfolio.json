@@ -208,7 +208,16 @@
     "biblioteca_infant_plugin_wp",
     "Encriptador-de-Texto"
   ],
-  "customProjects": [],
+  "customProjects": [
+    {
+      "name": "INFANT Perú",
+      "language": "PHP",
+      "demoUrl": "https://www.infant.org.pe/",
+      "url": "",
+      "date": "2026-01",
+      "description": "Sitio web institucional de la ONG INFANT complementado con Plugin creados también por mi."
+    }
+  ],
   "fallbackRepos": [
     {
       "name": "ChatIA-Pro",
