@@ -119,6 +119,7 @@
     }
 
     renderProfileAndAbout();
+    renderServices();
     renderExperience();
     renderEducationAndCertifications();
     renderProjects();
@@ -458,6 +459,47 @@
       .filter(Boolean);
     if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
     return (words[0] || "AD").slice(0, 2).toUpperCase();
+  }
+
+  const SERVICE_ICONS = {
+    wordpress: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>`,
+    web: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="12" x="3" y="4" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>`,
+    mobile: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="12" height="20" x="6" y="2" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`,
+    data: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>`,
+    default: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`
+  };
+
+  function renderServices() {
+    const grid = document.getElementById("services-grid");
+    const section = document.getElementById("servicios");
+    if (!grid) return;
+
+    const services = DATA.services || [];
+    if (section) section.hidden = services.length === 0;
+    if (services.length === 0) return;
+
+    const waNum = DATA.profile?.whatsappNumber || "51994447715";
+
+    grid.innerHTML = services
+      .map((srv) => {
+        const iconSvg = SERVICE_ICONS[srv.icon] || SERVICE_ICONS.default;
+        const msg = `Hola Abel, estoy interesado en tu servicio: ${srv.title}.`;
+        const waHref = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+        return `
+        <article class="service-card">
+          <div>
+            <div class="service-head">
+              <span class="service-icon" aria-hidden="true">${iconSvg}</span>
+              <h3 class="service-title">${escapeHtml(srv.title)}</h3>
+            </div>
+            <p class="service-desc">${escapeHtml(srv.description)}</p>
+          </div>
+          <div class="service-footer">
+            <a class="project-link" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("btnQuoteService"))}</a>
+          </div>
+        </article>`;
+      })
+      .join("");
   }
 
   const DOC_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;

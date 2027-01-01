@@ -37,6 +37,28 @@
       }
     ]
   },
+  "services": [
+    {
+      "icon": "wordpress",
+      "title": "Desarrollo de Plugins & Sitios WordPress",
+      "description": "Creación de plugins a medida en PHP y JavaScript (chatbots con IA, SEO técnico, calendarios de reservas, portales) y optimización de sitios WordPress."
+    },
+    {
+      "icon": "web",
+      "title": "Desarrollo Web Frontend & Full-Stack",
+      "description": "Diseño y programación de páginas corporativas, landing pages y sistemas web a medida con React, TypeScript, Laravel y Django."
+    },
+    {
+      "icon": "mobile",
+      "title": "Aplicaciones Móviles (Android & iOS)",
+      "description": "Desarrollo de apps multiplataforma con Flutter y Dart para gestión de inventarios, negocios, promociones y operación en campo."
+    },
+    {
+      "icon": "data",
+      "title": "Automatización, Reportes & Datos",
+      "description": "Software de escritorio en Python, generación automática de informes en Word, PDF y Excel, gestión de bases de datos SQL y análisis con Power BI."
+    }
+  ],
   "experience": [
     {
       "tag": "HEAD -> main",

@@ -397,9 +397,12 @@
             <label class="form-label">Fecha (YYYY-MM)</label>
             <input class="form-input mono" data-pfield="date" value="${escapeAttr(proj.date)}" placeholder="2027-01" />
           </div>
-          <div class="form-group">
-            <label class="form-label">Imagen o Video (URL, YouTube o assets/...)</label>
-            <input class="form-input" data-pfield="mediaUrl" value="${escapeAttr(proj.mediaUrl || "")}" placeholder="assets/demo.png o https://youtu.be/..." />
+          <div class="form-group field-full">
+            <label class="form-label">Imagen o Video del proyecto (URL, YouTube o subir archivo)</label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <input class="form-input" style="flex:1;min-width:200px;" data-pfield="mediaUrl" value="${escapeAttr(proj.mediaUrl || "")}" placeholder="assets/projects/demo.png o https://youtu.be/..." />
+              <button class="btn btn-secondary btn-sm" type="button" data-upload-proj="${i}">Subir Imagen / Video</button>
+            </div>
           </div>
           <div class="form-group field-full">
             <label class="form-label">Descripción</label>
@@ -418,6 +421,10 @@
           markDirty(true);
         });
       });
+    });
+
+    list.querySelectorAll("[data-upload-proj]").forEach((btn) => {
+      btn.addEventListener("click", () => triggerInlineDocUpload("customProjects", Number(btn.dataset.uploadProj), btn));
     });
 
     list.querySelectorAll("[data-del-proj]").forEach((btn) => {
@@ -527,13 +534,17 @@
 
   async function triggerInlineDocUpload(sectionKey, idx, btnEl) {
     if (isDemoMode || !githubToken) {
-      showToast("Conecta tu token de GitHub para subir documentos");
+      showToast("Conecta tu token de GitHub para subir archivos");
       return;
     }
 
+    const isProjectMedia = sectionKey === "customProjects";
     const picker = document.createElement("input");
     picker.type = "file";
-    picker.accept = ".pdf,image/png,image/jpeg,image/webp";
+    picker.accept = isProjectMedia
+      ? "image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"
+      : ".pdf,image/png,image/jpeg,image/webp";
+
     picker.onchange = async () => {
       const file = picker.files?.[0];
       if (!file) return;
@@ -555,28 +566,34 @@
         });
 
         const extMatch = file.name.match(/(\.[a-zA-Z0-9]+)$/);
-        const ext = extMatch ? extMatch[1].toLowerCase() : ".pdf";
+        const ext = extMatch ? extMatch[1].toLowerCase() : isProjectMedia ? ".png" : ".pdf";
         const baseClean = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 36);
-        const assetPath = `assets/docs/${baseClean || "documento"}-${Date.now().toString().slice(-4)}${ext}`;
+        const folder = isProjectMedia ? "assets/projects" : "assets/docs";
+        const assetPath = `${folder}/${baseClean || "archivo"}-${Date.now().toString().slice(-4)}${ext}`;
 
         await ghRequest(`/contents/${assetPath}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            message: `Subir documento probatorio ${assetPath} desde /admin`,
+            message: `Subir archivo ${assetPath} desde /admin`,
             content: base64,
             branch: "main"
           })
         });
 
-        state[sectionKey][idx].documentUrl = assetPath;
-        markDirty(true);
-        if (sectionKey === "experience") renderExperienceEditor();
-        else if (sectionKey === "education") renderEducationEditor();
-        else if (sectionKey === "certifications") renderCertsEditor();
+        if (isProjectMedia) {
+          state.customProjects[idx].mediaUrl = assetPath;
+          renderCustomProjectsEditor();
+        } else {
+          state[sectionKey][idx].documentUrl = assetPath;
+          if (sectionKey === "experience") renderExperienceEditor();
+          else if (sectionKey === "education") renderEducationEditor();
+          else if (sectionKey === "certifications") renderCertsEditor();
+        }
 
+        markDirty(true);
         await publishToGitHub();
-        showToast("Documento subido y publicado en tu perfil");
+        showToast(isProjectMedia ? "Imagen/video subido y publicado en el proyecto" : "Documento subido y publicado en tu perfil");
       } catch (err) {
         showToast(`Error al subir: ${err.message}`);
       } finally {
@@ -585,6 +602,69 @@
       }
     };
     picker.click();
+  }
+
+  function renderServicesEditor() {
+    const list = document.getElementById("services-editor-list");
+    if (!list) return;
+    state.services = state.services || [];
+
+    if (state.services.length === 0) {
+      list.innerHTML = `<div class="empty-state">No hay servicios configurados. Haz clic en "+ Agregar servicio".</div>`;
+      return;
+    }
+
+    list.innerHTML = state.services
+      .map(
+        (srv, i) => `
+      <div class="editor-card" data-srv-idx="${i}">
+        <div class="editor-card-head">
+          <span class="editor-card-title">${escapeAttr(srv.title || "Nuevo servicio")}</span>
+          <button class="btn-danger-ghost" type="button" data-del-srv="${i}">Eliminar</button>
+        </div>
+        <div class="field-grid">
+          <div class="form-group">
+            <label class="form-label">Nombre del servicio</label>
+            <input class="form-input" data-srvfield="title" value="${escapeAttr(srv.title)}" placeholder="Ej. Desarrollo de Plugins WordPress" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ícono</label>
+            <select class="form-input" data-srvfield="icon">
+              <option value="wordpress" ${srv.icon === "wordpress" ? "selected" : ""}>WordPress / Plugins</option>
+              <option value="web" ${srv.icon === "web" ? "selected" : ""}>Desarrollo Web</option>
+              <option value="mobile" ${srv.icon === "mobile" ? "selected" : ""}>Apps Móviles</option>
+              <option value="data" ${srv.icon === "data" ? "selected" : ""}>Datos &amp; Automatización</option>
+              <option value="default" ${!srv.icon || srv.icon === "default" ? "selected" : ""}>General / Consultoría</option>
+            </select>
+          </div>
+          <div class="form-group field-full">
+            <label class="form-label">Descripción</label>
+            <textarea class="form-textarea" rows="2" data-srvfield="description">${escapeAttr(srv.description)}</textarea>
+          </div>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    list.querySelectorAll(".editor-card").forEach((card) => {
+      const idx = Number(card.dataset.srvIdx);
+      card.querySelectorAll("[data-srvfield]").forEach((input) => {
+        const handler = () => {
+          state.services[idx][input.dataset.srvfield] = input.value;
+          markDirty(true);
+        };
+        input.addEventListener("input", handler);
+        input.addEventListener("change", handler);
+      });
+    });
+
+    list.querySelectorAll("[data-del-srv]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.services.splice(Number(btn.dataset.delSrv), 1);
+        markDirty(true);
+        renderServicesEditor();
+      });
+    });
   }
 
   function renderEducationEditor() {
@@ -742,6 +822,7 @@
     logoutBtn.hidden = false;
 
     populateProfileForm();
+    renderServicesEditor();
     renderExperienceEditor();
     renderEducationEditor();
     renderCertsEditor();
@@ -764,6 +845,17 @@
         sec.hidden = sec.id !== `tab-${target}`;
       });
     });
+  });
+
+  document.getElementById("add-service-btn")?.addEventListener("click", () => {
+    state.services = state.services || [];
+    state.services.unshift({
+      icon: "web",
+      title: "",
+      description: ""
+    });
+    markDirty(true);
+    renderServicesEditor();
   });
 
   document.getElementById("add-exp-btn")?.addEventListener("click", () => {

@@ -90,11 +90,12 @@
         <!-- Sidebar Tabs -->
         <nav class="admin-nav" aria-label="Secciones del administrador">
           <button class="admin-tab-btn is-active" type="button" data-tab="profile">01. Perfil &amp; Bio</button>
-          <button class="admin-tab-btn" type="button" data-tab="experience">02. Experiencia</button>
-          <button class="admin-tab-btn" type="button" data-tab="education">03. Educación &amp; Cert.</button>
-          <button class="admin-tab-btn" type="button" data-tab="skills">04. Habilidades</button>
-          <button class="admin-tab-btn" type="button" data-tab="projects">05. Proyectos</button>
-          <button class="admin-tab-btn" type="button" data-tab="files">06. Portada, Foto &amp; CV</button>
+          <button class="admin-tab-btn" type="button" data-tab="services">02. Servicios</button>
+          <button class="admin-tab-btn" type="button" data-tab="experience">03. Experiencia</button>
+          <button class="admin-tab-btn" type="button" data-tab="education">04. Educación &amp; Cert.</button>
+          <button class="admin-tab-btn" type="button" data-tab="skills">05. Habilidades</button>
+          <button class="admin-tab-btn" type="button" data-tab="projects">06. Proyectos</button>
+          <button class="admin-tab-btn" type="button" data-tab="files">07. Portada, Foto &amp; CV</button>
         </nav>
 
         <!-- Tab Panels -->
@@ -179,7 +180,19 @@
             </div>
           </section>
 
-          <!-- TAB 2: Experience -->
+          <!-- TAB 2: Services -->
+          <section id="tab-services" class="panel-section" hidden>
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Servicios que ofreces</h2>
+                <p class="panel-desc">Muestra a tus clientes y reclutadores los servicios que realizas, con botón directo a WhatsApp.</p>
+              </div>
+              <button id="add-service-btn" class="btn btn-primary btn-sm" type="button">+ Agregar servicio</button>
+            </div>
+            <div id="services-editor-list" class="editor-list"></div>
+          </section>
+
+          <!-- TAB 3: Experience -->
           <section id="tab-experience" class="panel-section" hidden>
             <div class="panel-header">
               <div>
@@ -285,7 +298,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="../js/data.js?v=9"></script>
-  <script src="admin.js?v=4"></script>
+  <script src="../js/data.js?v=10"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>
