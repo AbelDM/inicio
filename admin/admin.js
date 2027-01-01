@@ -1,0 +1,646 @@
+(() => {
+  const REPO_OWNER = "AbelDM";
+  const REPO_NAME = "inicio";
+  const DATA_PATH = "data/portfolio.json";
+  const API_BASE = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`;
+
+  let githubToken = "";
+  let isDemoMode = false;
+  let currentSha = null;
+  let state = null;
+  let isDirty = false;
+
+  const authScreen = document.getElementById("auth-screen");
+  const dashboardScreen = document.getElementById("dashboard-screen");
+  const demoBanner = document.getElementById("demo-banner");
+  const statusBadge = document.getElementById("save-status-badge");
+  const publishBtn = document.getElementById("publish-btn");
+  const exportBtn = document.getElementById("export-json-btn");
+  const logoutBtn = document.getElementById("logout-btn");
+  const authError = document.getElementById("auth-error");
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+
+  /* ------------------------------------------------------------------
+     Helpers
+  ------------------------------------------------------------------ */
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 3000);
+  }
+
+  function escapeAttr(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    bytes.forEach((b) => (binary += String.fromCharCode(b)));
+    return btoa(binary);
+  }
+
+  function base64ToUtf8(b64) {
+    const clean = b64.replace(/\n/g, "");
+    const binary = atob(clean);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function markDirty(dirty = true) {
+    isDirty = dirty;
+    if (!statusBadge) return;
+    statusBadge.hidden = false;
+    statusBadge.classList.toggle("is-dirty", dirty);
+    statusBadge.classList.toggle("is-saved", !dirty);
+    statusBadge.textContent = dirty ? "Cambios sin guardar" : "Sincronizado";
+  }
+
+  function getSavedToken() {
+    return sessionStorage.getItem("abeldm_gh_token") || localStorage.getItem("abeldm_gh_token") || "";
+  }
+
+  function saveToken(token, remember) {
+    sessionStorage.setItem("abeldm_gh_token", token);
+    if (remember) localStorage.setItem("abeldm_gh_token", token);
+    else localStorage.removeItem("abeldm_gh_token");
+  }
+
+  function clearToken() {
+    sessionStorage.removeItem("abeldm_gh_token");
+    localStorage.removeItem("abeldm_gh_token");
+    githubToken = "";
+  }
+
+  /* ------------------------------------------------------------------
+     GitHub API Client
+  ------------------------------------------------------------------ */
+  async function ghRequest(path, options = {}) {
+    const headers = {
+      Accept: "application/vnd.github+json",
+      ...(githubToken ? { Authorization: `Bearer ${githubToken}` } : {}),
+      ...(options.headers || {})
+    };
+    const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Error HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  async function loadPortfolioState() {
+    if (githubToken && !isDemoMode) {
+      const file = await ghRequest(`/contents/${DATA_PATH}`);
+      currentSha = file.sha;
+      return JSON.parse(base64ToUtf8(file.content));
+    }
+
+    try {
+      const res = await fetch(`../${DATA_PATH}?t=${Date.now()}`, { cache: "no-store" });
+      if (res.ok) return await res.json();
+    } catch {
+      // ignore and fall back
+    }
+    return JSON.parse(JSON.stringify(window.PORTFOLIO_DATA));
+  }
+
+  async function publishToGitHub() {
+    if (isDemoMode || !githubToken) {
+      showToast("Conecta tu token de GitHub para publicar cambios");
+      return;
+    }
+
+    syncProfileFieldsToState();
+    publishBtn.disabled = true;
+    publishBtn.textContent = "Publicando...";
+
+    try {
+      // Refresh SHA to avoid conflict
+      try {
+        const latest = await ghRequest(`/contents/${DATA_PATH}`);
+        currentSha = latest.sha;
+      } catch {
+        currentSha = null;
+      }
+
+      const contentStr = JSON.stringify(state, null, 2) + "\n";
+      const body = {
+        message: "Actualizar portafolio desde panel /admin",
+        content: utf8ToBase64(contentStr),
+        branch: "main",
+        ...(currentSha ? { sha: currentSha } : {})
+      };
+
+      const result = await ghRequest(`/contents/${DATA_PATH}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+
+      currentSha = result.content?.sha || currentSha;
+      markDirty(false);
+      showToast("Publicado en GitHub. GitHub Pages se actualizará en ~1 minuto.");
+    } catch (err) {
+      showToast(`Error al publicar: ${err.message}`);
+    } finally {
+      publishBtn.disabled = false;
+      publishBtn.textContent = "Guardar y Publicar";
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Render Editors
+  ------------------------------------------------------------------ */
+  function populateProfileForm() {
+    const p = state.profile || {};
+    document.getElementById("f-name").value = p.name || "";
+    document.getElementById("f-role").value = p.role || "";
+    document.getElementById("f-headline").value = p.headline || "";
+    document.getElementById("f-subtitle").value = p.subtitle || "";
+    document.getElementById("f-location").value = p.location || "";
+    document.getElementById("f-email").value = p.email || "";
+    document.getElementById("f-wa-num").value = p.whatsappNumber || "";
+    document.getElementById("f-wa-display").value = p.whatsappDisplay || "";
+    document.getElementById("f-linkedin").value = p.linkedinUrl || "";
+    document.getElementById("f-github-user").value = state.githubUsername || "AbelDM";
+    document.getElementById("f-avatar").value = p.avatarUrl || "";
+    document.getElementById("f-cv").value = p.cvUrl || "";
+    document.getElementById("f-plugins").value = p.pluginsCount || "20+";
+    document.getElementById("f-open-work").checked = p.openToWork !== false;
+    document.getElementById("f-about").value = (p.aboutParagraphs || []).join("\n\n");
+    document.getElementById("f-featured-repos").value = (state.featuredRepoNames || []).join("\n");
+  }
+
+  function syncProfileFieldsToState() {
+    if (!state) return;
+    state.profile = state.profile || {};
+    state.profile.name = document.getElementById("f-name").value.trim();
+    state.profile.role = document.getElementById("f-role").value.trim();
+    state.profile.headline = document.getElementById("f-headline").value.trim();
+    state.profile.subtitle = document.getElementById("f-subtitle").value.trim();
+    state.profile.location = document.getElementById("f-location").value.trim();
+    state.profile.email = document.getElementById("f-email").value.trim();
+    state.profile.whatsappNumber = document.getElementById("f-wa-num").value.replace(/[^\d]/g, "");
+    state.profile.whatsappDisplay = document.getElementById("f-wa-display").value.trim();
+    state.profile.linkedinUrl = document.getElementById("f-linkedin").value.trim();
+    state.githubUsername = document.getElementById("f-github-user").value.trim() || "AbelDM";
+    state.profile.githubUrl = `https://github.com/${state.githubUsername}`;
+    state.profile.avatarUrl = document.getElementById("f-avatar").value.trim();
+    state.profile.cvUrl = document.getElementById("f-cv").value.trim();
+    state.profile.pluginsCount = document.getElementById("f-plugins").value.trim();
+    state.profile.openToWork = document.getElementById("f-open-work").checked;
+
+    const aboutRaw = document.getElementById("f-about").value.trim();
+    state.profile.aboutParagraphs = aboutRaw
+      ? aboutRaw.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean)
+      : [];
+
+    const featuredRaw = document.getElementById("f-featured-repos").value;
+    state.featuredRepoNames = featuredRaw
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  function renderExperienceEditor() {
+    const list = document.getElementById("experience-editor-list");
+    if (!list) return;
+    state.experience = state.experience || [];
+
+    if (state.experience.length === 0) {
+      list.innerHTML = `<div class="empty-state">No hay experiencias aún. Haz clic en "+ Agregar experiencia".</div>`;
+      return;
+    }
+
+    list.innerHTML = state.experience
+      .map(
+        (exp, i) => `
+      <div class="editor-card" data-exp-idx="${i}">
+        <div class="editor-card-head">
+          <span class="editor-card-title">#0${i + 1} · ${escapeAttr(exp.role || "Nueva experiencia")}</span>
+          <div class="editor-card-actions">
+            <button class="btn-ghost" type="button" data-action="up" data-idx="${i}" ${i === 0 ? "disabled" : ""}>↑</button>
+            <button class="btn-ghost" type="button" data-action="down" data-idx="${i}" ${i === state.experience.length - 1 ? "disabled" : ""}>↓</button>
+            <button class="btn-danger-ghost" type="button" data-action="delete" data-idx="${i}">Eliminar</button>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="form-group">
+            <label class="form-label">Cargo / Rol</label>
+            <input class="form-input" data-field="role" value="${escapeAttr(exp.role)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Empresa / Organización</label>
+            <input class="form-input" data-field="organization" value="${escapeAttr(exp.organization)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Periodo</label>
+            <input class="form-input mono" data-field="period" value="${escapeAttr(exp.period)}" placeholder="2024 — Presente" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Etiqueta estilo Git</label>
+            <input class="form-input mono" data-field="tag" value="${escapeAttr(exp.tag || `tag: v0${i + 1}`)}" />
+          </div>
+          <div class="form-group field-full">
+            <label class="form-label">Descripción</label>
+            <textarea class="form-textarea" rows="3" data-field="description">${escapeAttr(exp.description)}</textarea>
+          </div>
+          <div class="form-group field-full">
+            <label class="form-label">Tecnologías (separadas por coma)</label>
+            <input class="form-input mono" data-field="tags" value="${escapeAttr((exp.tags || []).join(", "))}" />
+          </div>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    list.querySelectorAll(".editor-card").forEach((card) => {
+      const idx = Number(card.dataset.expIdx);
+      card.querySelectorAll("[data-field]").forEach((input) => {
+        input.addEventListener("input", () => {
+          const field = input.dataset.field;
+          if (field === "tags") {
+            state.experience[idx].tags = input.value.split(",").map((s) => s.trim()).filter(Boolean);
+          } else {
+            state.experience[idx][field] = input.value;
+          }
+          markDirty(true);
+        });
+      });
+    });
+
+    list.querySelectorAll("[data-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.idx);
+        const action = btn.dataset.action;
+        if (action === "delete") {
+          state.experience.splice(idx, 1);
+        } else if (action === "up" && idx > 0) {
+          [state.experience[idx - 1], state.experience[idx]] = [state.experience[idx], state.experience[idx - 1]];
+        } else if (action === "down" && idx < state.experience.length - 1) {
+          [state.experience[idx + 1], state.experience[idx]] = [state.experience[idx], state.experience[idx + 1]];
+        }
+        markDirty(true);
+        renderExperienceEditor();
+      });
+    });
+  }
+
+  function renderSkillsEditor() {
+    const list = document.getElementById("skills-editor-list");
+    if (!list) return;
+    state.skills = state.skills || [];
+
+    list.innerHTML = state.skills
+      .map(
+        (group, i) => `
+      <div class="editor-card" data-skill-idx="${i}">
+        <div class="editor-card-head">
+          <span class="editor-card-title">${escapeAttr(group.category || "Nueva categoría")}</span>
+          <button class="btn-danger-ghost" type="button" data-del-skill="${i}">Eliminar</button>
+        </div>
+        <div class="field-grid">
+          <div class="form-group">
+            <label class="form-label">Categoría</label>
+            <input class="form-input" data-sfield="category" value="${escapeAttr(group.category)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Habilidades (separadas por coma)</label>
+            <input class="form-input mono" data-sfield="items" value="${escapeAttr((group.items || []).join(", "))}" />
+          </div>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    list.querySelectorAll(".editor-card").forEach((card) => {
+      const idx = Number(card.dataset.skillIdx);
+      card.querySelectorAll("[data-sfield]").forEach((input) => {
+        input.addEventListener("input", () => {
+          if (input.dataset.sfield === "items") {
+            state.skills[idx].items = input.value.split(",").map((s) => s.trim()).filter(Boolean);
+          } else {
+            state.skills[idx].category = input.value;
+          }
+          markDirty(true);
+        });
+      });
+    });
+
+    list.querySelectorAll("[data-del-skill]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.skills.splice(Number(btn.dataset.delSkill), 1);
+        markDirty(true);
+        renderSkillsEditor();
+      });
+    });
+  }
+
+  function renderCustomProjectsEditor() {
+    const list = document.getElementById("projects-editor-list");
+    if (!list) return;
+    state.customProjects = state.customProjects || [];
+
+    if (state.customProjects.length === 0) {
+      list.innerHTML = `<div class="empty-state">No hay proyectos personalizados aún. Úsalo para agregar trabajos freelance, sitios WordPress de clientes o proyectos privados.</div>`;
+      return;
+    }
+
+    list.innerHTML = state.customProjects
+      .map(
+        (proj, i) => `
+      <div class="editor-card" data-proj-idx="${i}">
+        <div class="editor-card-head">
+          <span class="editor-card-title">${escapeAttr(proj.name || "Nuevo proyecto")}</span>
+          <button class="btn-danger-ghost" type="button" data-del-proj="${i}">Eliminar</button>
+        </div>
+        <div class="field-grid">
+          <div class="form-group">
+            <label class="form-label">Nombre del proyecto</label>
+            <input class="form-input" data-pfield="name" value="${escapeAttr(proj.name)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tecnología principal</label>
+            <input class="form-input mono" data-pfield="language" value="${escapeAttr(proj.language)}" placeholder="PHP, React, Flutter..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Enlace Demo / Sitio Web</label>
+            <input class="form-input" data-pfield="demoUrl" value="${escapeAttr(proj.demoUrl)}" placeholder="https://..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Enlace Código (opcional)</label>
+            <input class="form-input" data-pfield="url" value="${escapeAttr(proj.url)}" placeholder="https://github.com/..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha (YYYY-MM)</label>
+            <input class="form-input mono" data-pfield="date" value="${escapeAttr(proj.date)}" placeholder="2027-01" />
+          </div>
+          <div class="form-group field-full">
+            <label class="form-label">Descripción</label>
+            <textarea class="form-textarea" rows="2" data-pfield="description">${escapeAttr(proj.description)}</textarea>
+          </div>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    list.querySelectorAll(".editor-card").forEach((card) => {
+      const idx = Number(card.dataset.projIdx);
+      card.querySelectorAll("[data-pfield]").forEach((input) => {
+        input.addEventListener("input", () => {
+          state.customProjects[idx][input.dataset.pfield] = input.value;
+          markDirty(true);
+        });
+      });
+    });
+
+    list.querySelectorAll("[data-del-proj]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.customProjects.splice(Number(btn.dataset.delProj), 1);
+        markDirty(true);
+        renderCustomProjectsEditor();
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     File / CV Upload to GitHub (assets/)
+  ------------------------------------------------------------------ */
+  document.getElementById("upload-file-btn")?.addEventListener("click", async () => {
+    const fileInput = document.getElementById("file-upload-input");
+    const roleSelect = document.getElementById("file-target-role");
+    const resultEl = document.getElementById("upload-result");
+    const uploadBtn = document.getElementById("upload-file-btn");
+
+    const file = fileInput?.files?.[0];
+    if (!file) {
+      showToast("Selecciona un archivo primero");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("El archivo supera el límite de 5 MB");
+      return;
+    }
+    if (isDemoMode || !githubToken) {
+      showToast("Conecta tu token de GitHub para subir archivos");
+      return;
+    }
+
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = "Subiendo...";
+
+    try {
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const raw = String(reader.result || "");
+          resolve(raw.split(",")[1] || "");
+        };
+        reader.onerror = () => reject(new Error("No se pudo leer el archivo"));
+        reader.readAsDataURL(file);
+      });
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      const assetPath = `assets/${safeName}`;
+
+      let existingSha = null;
+      try {
+        const existing = await ghRequest(`/contents/${assetPath}`);
+        existingSha = existing.sha;
+      } catch {
+        existingSha = null;
+      }
+
+      await ghRequest(`/contents/${assetPath}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: `Subir archivo ${safeName} desde panel /admin`,
+          content: base64,
+          branch: "main",
+          ...(existingSha ? { sha: existingSha } : {})
+        })
+      });
+
+      const role = roleSelect?.value || "none";
+      if (role === "cv") {
+        state.profile.cvUrl = assetPath;
+        document.getElementById("f-cv").value = assetPath;
+        markDirty(true);
+      } else if (role === "avatar") {
+        state.profile.avatarUrl = assetPath;
+        document.getElementById("f-avatar").value = assetPath;
+        markDirty(true);
+      }
+
+      if (resultEl) {
+        resultEl.hidden = false;
+        resultEl.textContent = `✓ Subido a ${assetPath}. ${role !== "none" ? 'Haz clic en "Guardar y Publicar" para aplicarlo en tu perfil.' : ""}`;
+      }
+      showToast("Archivo subido correctamente a GitHub");
+    } catch (err) {
+      showToast(`Error al subir: ${err.message}`);
+    } finally {
+      uploadBtn.disabled = false;
+      uploadBtn.textContent = "Subir archivo a GitHub";
+    }
+  });
+
+  /* ------------------------------------------------------------------
+     Open Dashboard & Event Wiring
+  ------------------------------------------------------------------ */
+  async function openDashboard(demo = false) {
+    isDemoMode = demo;
+    state = await loadPortfolioState();
+
+    authScreen.hidden = true;
+    dashboardScreen.hidden = false;
+    demoBanner.hidden = !demo;
+    exportBtn.hidden = false;
+    publishBtn.hidden = demo;
+    logoutBtn.hidden = false;
+
+    populateProfileForm();
+    renderExperienceEditor();
+    renderSkillsEditor();
+    renderCustomProjectsEditor();
+    markDirty(false);
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll("#tab-profile input, #tab-profile textarea, #f-featured-repos").forEach((el) => {
+    el.addEventListener("input", () => markDirty(true));
+    el.addEventListener("change", () => markDirty(true));
+  });
+
+  document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll(".admin-tab-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+      document.querySelectorAll(".panel-section").forEach((sec) => {
+        sec.hidden = sec.id !== `tab-${target}`;
+      });
+    });
+  });
+
+  document.getElementById("add-exp-btn")?.addEventListener("click", () => {
+    state.experience.unshift({
+      tag: "tag: nuevo",
+      role: "",
+      organization: "",
+      period: "2027 — Presente",
+      description: "",
+      tags: []
+    });
+    markDirty(true);
+    renderExperienceEditor();
+  });
+
+  document.getElementById("add-skill-btn")?.addEventListener("click", () => {
+    state.skills.push({ category: "Nueva categoría", items: [] });
+    markDirty(true);
+    renderSkillsEditor();
+  });
+
+  document.getElementById("add-project-btn")?.addEventListener("click", () => {
+    state.customProjects.unshift({
+      name: "",
+      language: "Web",
+      demoUrl: "",
+      url: "",
+      date: new Date().toISOString().slice(0, 7),
+      description: ""
+    });
+    markDirty(true);
+    renderCustomProjectsEditor();
+  });
+
+  publishBtn?.addEventListener("click", publishToGitHub);
+
+  exportBtn?.addEventListener("click", () => {
+    syncProfileFieldsToState();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "portfolio.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Archivo portfolio.json descargado");
+  });
+
+  function showAuthScreen() {
+    clearToken();
+    dashboardScreen.hidden = true;
+    authScreen.hidden = false;
+    statusBadge.hidden = true;
+    exportBtn.hidden = true;
+    publishBtn.hidden = true;
+    logoutBtn.hidden = true;
+  }
+
+  logoutBtn?.addEventListener("click", showAuthScreen);
+  document.getElementById("demo-connect-btn")?.addEventListener("click", showAuthScreen);
+
+  document.getElementById("demo-mode-btn")?.addEventListener("click", () => openDashboard(true));
+
+  /* Auth Submit */
+  document.getElementById("auth-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const tokenInput = document.getElementById("github-token-input");
+    const remember = document.getElementById("remember-token")?.checked || false;
+    const loginBtn = document.getElementById("login-btn");
+
+    const token = tokenInput?.value.trim() || "";
+    if (!token) return;
+
+    authError.hidden = true;
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Verificando permisos...";
+
+    try {
+      githubToken = token;
+      const repo = await ghRequest("");
+      if (!repo.permissions?.push) {
+        throw new Error("El token no tiene permiso de escritura (Contents: Read and write) en AbelDM/inicio.");
+      }
+      saveToken(token, remember);
+      tokenInput.value = "";
+      await openDashboard(false);
+      showToast("Conectado a AbelDM/inicio");
+    } catch (err) {
+      clearToken();
+      authError.textContent = err.message || "Token inválido o sin permisos.";
+      authError.hidden = false;
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Conectar con GitHub";
+    }
+  });
+
+  /* Auto-login if token already stored */
+  (async () => {
+    const existing = getSavedToken();
+    if (existing) {
+      githubToken = existing;
+      try {
+        const repo = await ghRequest("");
+        if (repo.permissions?.push) {
+          await openDashboard(false);
+          return;
+        }
+      } catch {
+        clearToken();
+      }
+    }
+  })();
+})();

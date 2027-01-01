@@ -1,6 +1,6 @@
 (() => {
-  const DATA = window.PORTFOLIO_DATA;
-  const GITHUB_USER = DATA.githubUsername;
+  let DATA = window.PORTFOLIO_DATA;
+  let GITHUB_USER = DATA.githubUsername || "AbelDM";
 
   const LANG_COLORS = {
     PHP: "#6E7BB8",
@@ -14,9 +14,9 @@
     "C++": "#F06292"
   };
 
-  const COMMIT_TAGS = ["HEAD -> main", "tag: v2023", "tag: v2021", "init: base"];
+  const DEFAULT_COMMIT_TAGS = ["HEAD -> main", "tag: v2023", "tag: v2021", "init: base"];
 
-  let allRepos = [...DATA.fallbackRepos];
+  let allRepos = [...(DATA.fallbackRepos || [])];
   let activeFilter = "featured";
   let searchQuery = "";
   let showAllLimit = 9;
@@ -100,6 +100,97 @@
   }
 
   /* ------------------------------------------------------------------
+     Render Dynamic Profile & About (synced with data/portfolio.json)
+  ------------------------------------------------------------------ */
+  function renderProfileAndAbout() {
+    const p = DATA.profile || {};
+    GITHUB_USER = DATA.githubUsername || "AbelDM";
+
+    const heroTitle = document.getElementById("hero-title");
+    const heroSub = document.getElementById("hero-subtitle");
+    const statPlugins = document.getElementById("stat-plugins");
+    const specName = document.getElementById("spec-name");
+    const specRole = document.getElementById("spec-role");
+    const specCode = document.getElementById("spec-code");
+    const locEl = document.getElementById("profile-location-text");
+    const avatarEl = document.getElementById("profile-avatar");
+    const cvBtn = document.getElementById("hero-cv-btn");
+    const waCta = document.getElementById("hero-whatsapp-cta");
+    const waCard = document.getElementById("contact-whatsapp-card");
+    const waFab = document.getElementById("whatsapp-fab");
+    const liCta = document.getElementById("hero-linkedin-cta");
+    const liCard = document.getElementById("contact-linkedin-card");
+    const ghCard = document.getElementById("contact-github-card");
+
+    if (heroTitle && p.headline) heroTitle.textContent = p.headline;
+    if (heroSub && p.subtitle) heroSub.textContent = p.subtitle;
+    if (statPlugins && p.pluginsCount) statPlugins.textContent = p.pluginsCount;
+    if (specName && p.name) specName.textContent = p.name;
+    if (specRole && p.role) specRole.textContent = `@${GITHUB_USER} · ${p.role}`;
+    if (locEl && p.location) locEl.textContent = p.location;
+    if (avatarEl && p.avatarUrl) avatarEl.src = p.avatarUrl;
+
+    if (cvBtn) {
+      if (p.cvUrl && p.cvUrl.trim()) {
+        cvBtn.href = p.cvUrl.trim();
+        cvBtn.hidden = false;
+      } else {
+        cvBtn.hidden = true;
+      }
+    }
+
+    if (p.whatsappNumber) {
+      const waBase = `https://wa.me/${p.whatsappNumber}`;
+      if (waCta) waCta.href = `${waBase}?text=${encodeURIComponent("Hola Abel, vi tu portafolio y me gustaría conversar contigo.")}`;
+      if (waCard) {
+        waCard.href = `${waBase}?text=${encodeURIComponent("Hola Abel, te contacto desde tu sitio web.")}`;
+        const val = waCard.querySelector(".endpoint-value");
+        if (val && p.whatsappDisplay) val.textContent = p.whatsappDisplay;
+      }
+      if (waFab) waFab.href = `${waBase}?text=${encodeURIComponent("Hola Abel, te escribo desde tu sitio web.")}`;
+    }
+
+    if (p.linkedinUrl) {
+      if (liCta) liCta.href = p.linkedinUrl;
+      if (liCard) liCard.href = p.linkedinUrl;
+    }
+
+    if (p.githubUrl && ghCard) ghCard.href = p.githubUrl;
+
+    if (specCode) {
+      const focusTags = (p.focusItems || []).map((f) => `<span class="term-str">"${escapeHtml(f.key)}"</span>`).join(", ");
+      specCode.innerHTML = `
+        <div class="code-line"><span class="line-no">1</span><span><span class="term-key">export const</span> developer = {</span></div>
+        <div class="code-line"><span class="line-no">2</span><span>&nbsp;&nbsp;name: <span class="term-str">"${escapeHtml(p.name || "Abel DM")}"</span>,</span></div>
+        <div class="code-line"><span class="line-no">3</span><span>&nbsp;&nbsp;role: <span class="term-str">"${escapeHtml(p.role || "Full-Stack & Frontend Dev")}"</span>,</span></div>
+        <div class="code-line"><span class="line-no">4</span><span>&nbsp;&nbsp;location: <span class="term-str">"${escapeHtml(p.location || "Lima, Perú")}"</span>,</span></div>
+        <div class="code-line"><span class="line-no">5</span><span>&nbsp;&nbsp;focus: [${focusTags || `<span class="term-str">"Web"</span>, <span class="term-str">"WordPress"</span>`}],</span></div>
+        <div class="code-line"><span class="line-no">6</span><span>&nbsp;&nbsp;whatsapp: <span class="term-str">"${escapeHtml(p.whatsappDisplay || "+51 994 447 715")}"</span>,</span></div>
+        <div class="code-line"><span class="line-no">7</span><span>&nbsp;&nbsp;openToWork: <span class="term-num">${p.openToWork === false ? "false" : "true"}</span></span></div>
+        <div class="code-line"><span class="line-no">8</span><span>};</span></div>
+      `;
+    }
+
+    const aboutEl = document.getElementById("about-paragraphs");
+    if (aboutEl && Array.isArray(p.aboutParagraphs) && p.aboutParagraphs.length > 0) {
+      aboutEl.innerHTML = p.aboutParagraphs.map((txt) => `<p>${escapeHtml(txt)}</p>`).join("");
+    }
+
+    const focusEl = document.getElementById("focus-list");
+    if (focusEl && Array.isArray(p.focusItems) && p.focusItems.length > 0) {
+      focusEl.innerHTML = p.focusItems
+        .map(
+          (item) => `
+          <li class="focus-item">
+            <span class="focus-key">${escapeHtml(item.key)}</span>
+            <span class="focus-val">${escapeHtml(item.value)}</span>
+          </li>`
+        )
+        .join("");
+    }
+  }
+
+  /* ------------------------------------------------------------------
      Interactive Terminal CLI
   ------------------------------------------------------------------ */
   const termOutput = document.getElementById("terminal-output");
@@ -133,7 +224,8 @@
 <span class="term-key">skills</span>     Stack principal de tecnologías
 <span class="term-key">projects</span>   Repositorios destacados en GitHub
 <span class="term-key">contact</span>    WhatsApp, LinkedIn, GitHub y correo
-<span class="term-key">whatsapp</span>   Abrir chat directo (+51 994 447 715)
+<span class="term-key">whatsapp</span>   Abrir chat directo (${escapeHtml(DATA.profile.whatsappDisplay)})
+<span class="term-key">admin</span>      Abrir panel de administración (/admin/)
 <span class="term-key">sync</span>       Actualizar datos desde GitHub API
 <span class="term-key">theme</span>      Alternar modo oscuro / claro
 <span class="term-key">clear</span>      Limpiar terminal</div>`
@@ -144,7 +236,7 @@
     if (normalized === "whoami") {
       appendTermHtml(
         `<div class="term-out"><span class="term-key">name:</span>     <span class="term-str">"${escapeHtml(DATA.profile.name)}"</span>
-<span class="term-key">role:</span>     <span class="term-str">"Ingeniero de Sistemas · Frontend &amp; Full-Stack"</span>
+<span class="term-key">role:</span>     <span class="term-str">"${escapeHtml(DATA.profile.role)}"</span>
 <span class="term-key">location:</span> <span class="term-str">"${escapeHtml(DATA.profile.location)}"</span>
 <span class="term-key">github:</span>   <span class="term-num">@${escapeHtml(GITHUB_USER)}</span> (${escapeHtml(document.getElementById("stat-repos")?.textContent || DATA.profile.publicRepos)} repos públicos)</div>`
       );
@@ -160,10 +252,10 @@
     }
 
     if (normalized === "projects") {
-      const top = allRepos
-        .filter((r) => !r.fork && DATA.featuredRepoNames.includes(r.name))
+      const top = getCombinedRepos()
+        .filter((r) => !r.fork && (r.isCustom || (DATA.featuredRepoNames || []).includes(r.name)))
         .slice(0, 5);
-      const list = (top.length ? top : allRepos.slice(0, 5))
+      const list = (top.length ? top : getCombinedRepos().slice(0, 5))
         .map((r) => `• <span class="term-str">${escapeHtml(r.name)}</span> <span class="term-muted">[${escapeHtml(r.language || "Code")}]</span>`)
         .join("\n");
       appendTermHtml(`<div class="term-out">${list}\n<span class="term-muted">→ Navega a #proyectos para ver todos y filtrar.</span></div>`);
@@ -174,9 +266,15 @@
       appendTermHtml(
         `<div class="term-out"><span class="term-key">WhatsApp:</span> ${escapeHtml(DATA.profile.whatsappDisplay)}
 <span class="term-key">LinkedIn:</span> linkedin.com/in/abeldm
-<span class="term-key">GitHub:</span>   github.com/AbelDM
+<span class="term-key">GitHub:</span>   github.com/${escapeHtml(GITHUB_USER)}
 <span class="term-key">Email:</span>    ${escapeHtml(DATA.profile.email)}</div>`
       );
+      return;
+    }
+
+    if (normalized === "admin") {
+      appendTermHtml(`<div class="term-out">Redirigiendo al panel de administración (/admin/)...</div>`);
+      window.location.href = "admin/";
       return;
     }
 
@@ -187,13 +285,13 @@
     }
 
     if (normalized === "linkedin") {
-      appendTermHtml(`<div class="term-out">Abriendo LinkedIn (/in/abeldm)...</div>`);
+      appendTermHtml(`<div class="term-out">Abriendo LinkedIn...</div>`);
       window.open(DATA.profile.linkedinUrl, "_blank", "noopener,noreferrer");
       return;
     }
 
     if (normalized === "github") {
-      appendTermHtml(`<div class="term-out">Abriendo GitHub (@AbelDM)...</div>`);
+      appendTermHtml(`<div class="term-out">Abriendo GitHub (@${escapeHtml(GITHUB_USER)})...</div>`);
       window.open(DATA.profile.githubUrl, "_blank", "noopener,noreferrer");
       return;
     }
@@ -220,14 +318,14 @@
     termOutput.innerHTML = "";
     appendTermHtml(`<span class="term-prompt">$</span><span class="term-cmd">whoami</span>`);
     appendTermHtml(
-      `<div class="term-out"><span class="term-key">user:</span>     <span class="term-str">"Abel DM"</span> <span class="term-muted">(@AbelDM)</span>
+      `<div class="term-out"><span class="term-key">user:</span>     <span class="term-str">"${escapeHtml(DATA.profile.name)}"</span> <span class="term-muted">(@${escapeHtml(GITHUB_USER)})</span>
 <span class="term-key">focus:</span>    <span class="term-str">"Web · WordPress Plugins · Flutter · Python"</span>
-<span class="term-key">location:</span> <span class="term-str">"Lima, Perú"</span>
-<span class="term-key">whatsapp:</span> <span class="term-num">+51 994 447 715</span></div>`
+<span class="term-key">location:</span> <span class="term-str">"${escapeHtml(DATA.profile.location)}"</span>
+<span class="term-key">whatsapp:</span> <span class="term-num">${escapeHtml(DATA.profile.whatsappDisplay)}</span></div>`
     );
     appendTermHtml(`<span class="term-prompt">$</span><span class="term-cmd">gh status --sync</span>`);
     appendTermHtml(
-      `<div class="term-out"><span class="term-key">✓</span> 56 repos públicos · LinkedIn vinculado · Escribe <span class="term-key">help</span></div>`
+      `<div class="term-out"><span class="term-key">✓</span> ${escapeHtml(DATA.profile.publicRepos || 56)} repos públicos · LinkedIn vinculado · Escribe <span class="term-key">help</span></div>`
     );
   }
 
@@ -253,46 +351,49 @@
   const cmdList = document.getElementById("cmd-list");
   let cmdSelectedIndex = 0;
 
-  const COMMANDS = [
-    { label: "Ir a Acerca de mí", hint: "#acerca", run: () => navigateTo("#acerca") },
-    { label: "Ir a Experiencia", hint: "#experiencia", run: () => navigateTo("#experiencia") },
-    { label: "Ir a Habilidades", hint: "#habilidades", run: () => navigateTo("#habilidades") },
-    { label: "Ir a Proyectos", hint: "#proyectos", run: () => navigateTo("#proyectos") },
-    { label: "Ir a Contacto", hint: "#contacto", run: () => navigateTo("#contacto") },
-    {
-      label: "Escribir por WhatsApp (+51 994 447 715)",
-      hint: "wa.me",
-      run: () => window.open(`https://wa.me/${DATA.profile.whatsappNumber}`, "_blank", "noopener,noreferrer")
-    },
-    {
-      label: "Abrir perfil de LinkedIn",
-      hint: "linkedin.com",
-      run: () => window.open(DATA.profile.linkedinUrl, "_blank", "noopener,noreferrer")
-    },
-    {
-      label: "Abrir perfil de GitHub (@AbelDM)",
-      hint: "github.com",
-      run: () => window.open(DATA.profile.githubUrl, "_blank", "noopener,noreferrer")
-    },
-    {
-      label: "Copiar correo electrónico",
-      hint: DATA.profile.email,
-      run: () => copyEmail()
-    },
-    {
-      label: "Cambiar tema (oscuro / claro)",
-      hint: "theme",
-      run: () => {
-        const next = toggleTheme();
-        showToast(`Tema ${next === "dark" ? "oscuro" : "claro"} activado`);
+  function getCommands() {
+    return [
+      { label: "Ir a Acerca de mí", hint: "#acerca", run: () => navigateTo("#acerca") },
+      { label: "Ir a Experiencia", hint: "#experiencia", run: () => navigateTo("#experiencia") },
+      { label: "Ir a Habilidades", hint: "#habilidades", run: () => navigateTo("#habilidades") },
+      { label: "Ir a Proyectos", hint: "#proyectos", run: () => navigateTo("#proyectos") },
+      { label: "Ir a Contacto", hint: "#contacto", run: () => navigateTo("#contacto") },
+      { label: "Abrir Panel de Administración", hint: "/admin/", run: () => (window.location.href = "admin/") },
+      {
+        label: `Escribir por WhatsApp (${DATA.profile.whatsappDisplay})`,
+        hint: "wa.me",
+        run: () => window.open(`https://wa.me/${DATA.profile.whatsappNumber}`, "_blank", "noopener,noreferrer")
+      },
+      {
+        label: "Abrir perfil de LinkedIn",
+        hint: "linkedin.com",
+        run: () => window.open(DATA.profile.linkedinUrl, "_blank", "noopener,noreferrer")
+      },
+      {
+        label: `Abrir perfil de GitHub (@${GITHUB_USER})`,
+        hint: "github.com",
+        run: () => window.open(DATA.profile.githubUrl, "_blank", "noopener,noreferrer")
+      },
+      {
+        label: "Copiar correo electrónico",
+        hint: DATA.profile.email,
+        run: () => copyEmail()
+      },
+      {
+        label: "Cambiar tema (oscuro / claro)",
+        hint: "theme",
+        run: () => {
+          const next = toggleTheme();
+          showToast(`Tema ${next === "dark" ? "oscuro" : "claro"} activado`);
+        }
+      },
+      {
+        label: "Sincronizar repositorios desde GitHub",
+        hint: "sync",
+        run: () => syncGitHub(true)
       }
-    },
-    {
-      label: "Sincronizar repositorios desde GitHub",
-      hint: "sync",
-      run: () => syncGitHub(true)
-    }
-  ];
+    ];
+  }
 
   function navigateTo(hash) {
     const target = document.querySelector(hash);
@@ -301,8 +402,9 @@
 
   function getFilteredCommands() {
     const q = (cmdInput?.value || "").trim().toLowerCase();
-    if (!q) return COMMANDS;
-    return COMMANDS.filter(
+    const list = getCommands();
+    if (!q) return list;
+    return list.filter(
       (c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)
     );
   }
@@ -411,21 +513,21 @@
     const container = document.getElementById("experience-timeline");
     if (!container) return;
 
-    container.innerHTML = DATA.experience
+    container.innerHTML = (DATA.experience || [])
       .map(
         (item, idx) => `
       <article class="commit-item">
         <span class="commit-node" aria-hidden="true"></span>
         <div class="commit-card">
           <div class="commit-top">
-            <span class="commit-hash">${escapeHtml(COMMIT_TAGS[idx] || `rev: 0${idx + 1}`)}</span>
+            <span class="commit-hash">${escapeHtml(item.tag || DEFAULT_COMMIT_TAGS[idx] || `rev: 0${idx + 1}`)}</span>
             <span class="commit-period">${escapeHtml(item.period)}</span>
           </div>
           <h3 class="commit-role">${escapeHtml(item.role)}</h3>
           <p class="commit-org">${escapeHtml(item.organization)}</p>
           <p class="commit-desc">${escapeHtml(item.description)}</p>
           <div class="tag-row">
-            ${item.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
+            ${(item.tags || []).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
           </div>
         </div>
       </article>`
@@ -437,13 +539,13 @@
     const container = document.getElementById("skills-grid");
     if (!container) return;
 
-    container.innerHTML = DATA.skills
+    container.innerHTML = (DATA.skills || [])
       .map(
         (group) => `
       <div class="skill-row">
         <h3 class="skill-cat">${escapeHtml(group.category)}</h3>
         <ul class="skill-pills">
-          ${group.items.map((skill) => `<li class="skill-pill">${escapeHtml(skill)}</li>`).join("")}
+          ${(group.items || []).map((skill) => `<li class="skill-pill">${escapeHtml(skill)}</li>`).join("")}
         </ul>
       </div>`
       )
@@ -499,13 +601,28 @@
   }
 
   /* ------------------------------------------------------------------
-     Projects Explorer & Live GitHub Sync
+     Projects Explorer (Custom Projects + Live GitHub Repos)
   ------------------------------------------------------------------ */
   function formatDateShort(isoString) {
     if (!isoString) return "";
     const date = new Date(isoString);
-    if (Number.isNaN(date.getTime())) return "";
+    if (Number.isNaN(date.getTime())) return isoString;
     return date.toLocaleDateString("es-PE", { month: "short", year: "numeric" });
+  }
+
+  function getCombinedRepos() {
+    const custom = (DATA.customProjects || []).map((c) => ({
+      name: c.name,
+      description: c.description,
+      html_url: c.url || "",
+      homepage: c.demoUrl || "",
+      language: c.language || "Web",
+      stargazers_count: 0,
+      fork: false,
+      updated_at: c.date || "",
+      isCustom: true
+    }));
+    return [...custom, ...allRepos];
   }
 
   function matchesCategory(repo, filter) {
@@ -513,25 +630,31 @@
     const name = (repo.name || "").toLowerCase();
     const desc = (repo.description || "").toLowerCase();
 
-    if (filter === "featured") return DATA.featuredRepoNames.includes(repo.name);
+    if (filter === "featured") {
+      return repo.isCustom || (DATA.featuredRepoNames || []).includes(repo.name);
+    }
     if (filter === "all") return true;
     if (filter === "wordpress") return lang === "php" || name.includes("wp") || desc.includes("wordpress");
-    if (filter === "web") return ["javascript", "typescript", "html", "css"].includes(lang);
+    if (filter === "web") return ["javascript", "typescript", "html", "css", "web"].includes(lang);
     if (filter === "python") return lang === "python";
-    if (filter === "mobile") return lang === "dart" || desc.includes("móvil") || desc.includes("android");
+    if (filter === "mobile") return lang === "dart" || lang === "flutter" || desc.includes("móvil") || desc.includes("android");
     return true;
   }
 
   function getFilteredRepos() {
-    const nonForks = allRepos.filter(
+    const nonForks = getCombinedRepos().filter(
       (r) => !r.fork && r.name !== GITHUB_USER && r.name !== "inicio"
     );
 
     let list = nonForks.filter((repo) => matchesCategory(repo, activeFilter));
 
     if (activeFilter === "featured" && list.length > 0) {
-      const order = DATA.featuredRepoNames;
-      list.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+      const order = DATA.featuredRepoNames || [];
+      list.sort((a, b) => {
+        if (a.isCustom && !b.isCustom) return -1;
+        if (!a.isCustom && b.isCustom) return 1;
+        return order.indexOf(a.name) - order.indexOf(b.name);
+      });
     }
 
     if (searchQuery.trim()) {
@@ -557,7 +680,7 @@
     const visible = filtered.slice(0, showAllLimit);
 
     if (countEl) {
-      countEl.textContent = `// mostrando ${visible.length} de ${filtered.length} repositorios`;
+      countEl.textContent = `// mostrando ${visible.length} de ${filtered.length} proyectos`;
     }
 
     if (loadMoreBtn) {
@@ -578,12 +701,14 @@
             ? repo.description
             : "Repositorio público desarrollado por Abel DM en GitHub.";
         const hasDemo = repo.homepage && repo.homepage.startsWith("http");
+        const hasCode = repo.html_url && repo.html_url.startsWith("http");
         const displayName = escapeHtml(repo.name).replace(/_/g, "_&#8203;");
+        const pathLabel = repo.isCustom ? "proyecto destacado /" : `${escapeHtml(GITHUB_USER)} /`;
 
         return `
         <article class="project-card">
           <div>
-            <p class="project-path">${escapeHtml(GITHUB_USER)} /</p>
+            <p class="project-path">${pathLabel}</p>
             <div class="project-head">
               <h3 class="project-name">${displayName}</h3>
               <span class="project-date">${escapeHtml(formatDateShort(repo.updated_at))}</span>
@@ -604,7 +729,11 @@
                   ? `<a class="project-link" href="${escapeHtml(repo.homepage)}" target="_blank" rel="noopener noreferrer">demo ↗</a>`
                   : ""
               }
-              <a class="project-link" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer">código ↗</a>
+              ${
+                hasCode
+                  ? `<a class="project-link" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer">código ↗</a>`
+                  : ""
+              }
             </div>
           </div>
         </article>`;
@@ -654,7 +783,7 @@
       const yearsEl = document.getElementById("stat-years");
       const locationEl = document.getElementById("profile-location-text");
 
-      if (avatarEl && user.avatar_url) avatarEl.src = user.avatar_url;
+      if (avatarEl && user.avatar_url && !DATA.profile.avatarUrl) avatarEl.src = user.avatar_url;
       if (reposCountEl && typeof user.public_repos === "number") {
         reposCountEl.textContent = String(user.public_repos);
       }
@@ -662,7 +791,7 @@
         const years = Math.max(1, new Date().getFullYear() - new Date(user.created_at).getFullYear());
         yearsEl.textContent = `${years}+`;
       }
-      if (locationEl && user.location) {
+      if (locationEl && user.location && !DATA.profile.location) {
         locationEl.textContent = user.location;
       }
 
@@ -675,7 +804,7 @@
       if (syncText) syncText.textContent = "GITHUB: LIVE SYNC ✓";
       if (isManual) showToast("GitHub sincronizado en vivo");
     } catch {
-      if (syncText) syncText.textContent = "GITHUB: @AbelDM";
+      if (syncText) syncText.textContent = `GITHUB: @${GITHUB_USER}`;
       if (isManual) showToast("Mostrando respaldo sincronizado de GitHub");
     }
   }
@@ -762,15 +891,37 @@
   }
 
   /* ------------------------------------------------------------------
-     Init
+     Load portfolio.json (updated from /admin) & Initialize
   ------------------------------------------------------------------ */
-  const yearFooter = document.getElementById("footer-year");
-  if (yearFooter) yearFooter.textContent = String(new Date().getFullYear());
+  async function loadPortfolioJson() {
+    try {
+      const res = await fetch(`data/portfolio.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json && json.profile) {
+        DATA = json;
+        if (Array.isArray(json.fallbackRepos) && json.fallbackRepos.length > 0 && allRepos.length <= json.fallbackRepos.length) {
+          allRepos = [...json.fallbackRepos];
+        }
+      }
+    } catch {
+      // Fallback gracefully to window.PORTFOLIO_DATA
+    }
+  }
 
-  initTerminal();
-  renderExperience();
-  renderSkills();
-  renderLanguageBreakdown(allRepos);
-  renderProjects();
-  syncGitHub(false);
+  async function bootstrap() {
+    const yearFooter = document.getElementById("footer-year");
+    if (yearFooter) yearFooter.textContent = String(new Date().getFullYear());
+
+    await loadPortfolioJson();
+    renderProfileAndAbout();
+    initTerminal();
+    renderExperience();
+    renderSkills();
+    renderLanguageBreakdown(allRepos);
+    renderProjects();
+    syncGitHub(false);
+  }
+
+  bootstrap();
 })();

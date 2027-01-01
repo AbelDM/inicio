@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Administración — Abel DM</title>
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101318'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2321c99b' font-family='monospace' font-weight='700' font-size='26'%3E%3E_%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../css/styles.css?v=3" />
+  <link rel="stylesheet" href="admin.css?v=1" />
+</head>
+<body class="admin-body">
+  <!-- Top Bar -->
+  <header class="admin-topbar">
+    <div class="container admin-topbar-inner">
+      <div class="admin-brand-group">
+        <a href="../" class="brand" aria-label="Volver al sitio principal">
+          <span class="brand-prompt">~/</span><span>abeldm/admin</span>
+        </a>
+        <span id="save-status-badge" class="status-badge" hidden>Sincronizado</span>
+      </div>
+
+      <div class="admin-toolbar-actions">
+        <a href="../" class="btn btn-secondary btn-sm">Ver sitio ↗</a>
+        <button id="export-json-btn" class="btn btn-secondary btn-sm" type="button" hidden>Exportar JSON</button>
+        <button id="publish-btn" class="btn btn-primary btn-sm" type="button" hidden>Guardar y Publicar</button>
+        <button id="logout-btn" class="btn btn-ghost" type="button" hidden>Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Authentication View -->
+  <div id="auth-screen" class="auth-screen">
+    <section class="auth-card" aria-labelledby="auth-heading">
+      <p class="section-index">GITHUB PAGES CMS // SIN SERVIDOR</p>
+      <h1 id="auth-heading" class="auth-title">Panel de Administración</h1>
+      <p class="auth-subtitle">
+        Conecta tu <strong>Personal Access Token</strong> de GitHub para editar tu portafolio, agregar experiencia/proyectos o subir tu CV. Los cambios se guardan directo en <code>AbelDM/inicio</code>.
+      </p>
+
+      <div class="auth-steps">
+        <ol>
+          <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub → Fine-grained tokens ↗</a></li>
+          <li>En <strong>Repository access</strong>, elige <em>Only select repositories</em> → <code>AbelDM/inicio</code>.</li>
+          <li>En <strong>Repository permissions</strong>, activa <code>Contents: Read and write</code> y genera el token.</li>
+        </ol>
+      </div>
+
+      <form id="auth-form">
+        <div class="form-group">
+          <label class="form-label" for="github-token-input">github_token:</label>
+          <input id="github-token-input" class="form-input mono" type="password" placeholder="github_pat_..." autocomplete="off" required />
+        </div>
+
+        <label class="checkbox-row">
+          <input id="remember-token" type="checkbox" />
+          <span>Recordar token en este navegador (si no, solo dura esta sesión)</span>
+        </label>
+
+        <button id="login-btn" class="btn btn-primary" type="submit" style="width: 100%;">
+          Conectar con GitHub
+        </button>
+
+        <div id="auth-error" class="auth-error" hidden></div>
+      </form>
+
+      <div class="auth-divider">O EXPLORA PRIMERO</div>
+
+      <button id="demo-mode-btn" class="btn btn-secondary" type="button" style="width: 100%;">
+        Entrar en modo vista previa (sin token)
+      </button>
+    </section>
+  </div>
+
+  <!-- Admin Dashboard View -->
+  <main id="dashboard-screen" class="admin-main" hidden>
+    <div class="container">
+      <div id="demo-banner" class="demo-banner" hidden>
+        <span>Modo vista previa activo: puedes probar todos los editores y exportar el JSON. Conecta tu token de GitHub para publicar directo.</span>
+        <button id="demo-connect-btn" class="btn btn-secondary btn-sm" type="button">Conectar token</button>
+      </div>
+
+      <div class="admin-layout">
+        <!-- Sidebar Tabs -->
+        <nav class="admin-nav" aria-label="Secciones del administrador">
+          <button class="admin-tab-btn is-active" type="button" data-tab="profile">01. Perfil &amp; Bio</button>
+          <button class="admin-tab-btn" type="button" data-tab="experience">02. Experiencia</button>
+          <button class="admin-tab-btn" type="button" data-tab="skills">03. Habilidades</button>
+          <button class="admin-tab-btn" type="button" data-tab="projects">04. Proyectos</button>
+          <button class="admin-tab-btn" type="button" data-tab="files">05. Archivos &amp; CV</button>
+        </nav>
+
+        <!-- Tab Panels -->
+        <div>
+          <!-- TAB 1: Profile & Bio -->
+          <section id="tab-profile" class="panel-section">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Perfil, Acerca de mí y Contacto</h2>
+                <p class="panel-desc">Actualiza tus datos personales, bio, enlaces de LinkedIn/GitHub y WhatsApp.</p>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="form-group">
+                <label class="form-label" for="f-name">Nombre público</label>
+                <input id="f-name" class="form-input" type="text" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-role">Rol / Título corto</label>
+                <input id="f-role" class="form-input" type="text" />
+              </div>
+              <div class="form-group field-full">
+                <label class="form-label" for="f-headline">Titular principal (H1 del Hero)</label>
+                <input id="f-headline" class="form-input" type="text" />
+              </div>
+              <div class="form-group field-full">
+                <label class="form-label" for="f-subtitle">Subtítulo del Hero</label>
+                <textarea id="f-subtitle" class="form-textarea" rows="3"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-location">Ubicación</label>
+                <input id="f-location" class="form-input" type="text" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-email">Correo electrónico</label>
+                <input id="f-email" class="form-input" type="email" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-wa-num">WhatsApp (solo números con código país)</label>
+                <input id="f-wa-num" class="form-input mono" type="text" placeholder="51994447715" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-wa-display">WhatsApp (formato visible)</label>
+                <input id="f-wa-display" class="form-input mono" type="text" placeholder="+51 994 447 715" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-linkedin">URL de LinkedIn</label>
+                <input id="f-linkedin" class="form-input" type="url" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-github-user">Usuario de GitHub</label>
+                <input id="f-github-user" class="form-input mono" type="text" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-avatar">URL de foto / avatar</label>
+                <input id="f-avatar" class="form-input" type="url" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-cv">URL de CV (PDF) — opcional</label>
+                <input id="f-cv" class="form-input" type="text" placeholder="assets/CV-AbelDM.pdf" />
+                <span class="help-text">Si subes tu CV en la pestaña "Archivos &amp; CV", este campo se llena automáticamente.</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-plugins">Contador Plugins WP</label>
+                <input id="f-plugins" class="form-input mono" type="text" placeholder="20+" />
+              </div>
+              <div class="form-group" style="display:flex;align-items:center;padding-top:1.4rem;">
+                <label class="checkbox-row" style="margin:0;">
+                  <input id="f-open-work" type="checkbox" />
+                  <span>Disponible para proyectos (openToWork: true)</span>
+                </label>
+              </div>
+              <div class="form-group field-full">
+                <label class="form-label" for="f-about">Párrafos de "Acerca de mí" (separa cada párrafo con una línea en blanco)</label>
+                <textarea id="f-about" class="form-textarea" rows="6"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: Experience -->
+          <section id="tab-experience" class="panel-section" hidden>
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Experiencia Profesional</h2>
+                <p class="panel-desc">Agrega, edita o reordena tu experiencia (puedes copiar aquí tus cargos exactos de LinkedIn).</p>
+              </div>
+              <button id="add-exp-btn" class="btn btn-primary btn-sm" type="button">+ Agregar experiencia</button>
+            </div>
+            <div id="experience-editor-list" class="editor-list"></div>
+          </section>
+
+          <!-- TAB 3: Skills -->
+          <section id="tab-skills" class="panel-section" hidden>
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Habilidades y Stack</h2>
+                <p class="panel-desc">Organiza tus tecnologías por categoría (separa cada habilidad con comas).</p>
+              </div>
+              <button id="add-skill-btn" class="btn btn-primary btn-sm" type="button">+ Agregar categoría</button>
+            </div>
+            <div id="skills-editor-list" class="editor-list"></div>
+          </section>
+
+          <!-- TAB 4: Projects -->
+          <section id="tab-projects" class="panel-section" hidden>
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Proyectos Destacados y Personalizados</h2>
+                <p class="panel-desc">Tus repositorios de GitHub se sincronizan solos. Aquí eliges cuáles destacar y puedes agregar proyectos privados o de clientes.</p>
+              </div>
+              <button id="add-project-btn" class="btn btn-primary btn-sm" type="button">+ Proyecto personalizado</button>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1.65rem;">
+              <label class="form-label" for="f-featured-repos">Repositorios de GitHub destacados (uno por línea, en orden)</label>
+              <textarea id="f-featured-repos" class="form-textarea mono" rows="5"></textarea>
+              <span class="help-text">Escribe el nombre exacto de tus repositorios en GitHub (ej. ChatIA-Pro, AgroAlmacen-Pro).</span>
+            </div>
+
+            <h3 class="editor-card-title" style="margin-bottom:0.85rem;">Proyectos Personalizados (fuera de GitHub o con demo propio)</h3>
+            <div id="projects-editor-list" class="editor-list"></div>
+          </section>
+
+          <!-- TAB 5: Files & CV Upload -->
+          <section id="tab-files" class="panel-section" hidden>
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Subir Archivos (CV en PDF o Imágenes)</h2>
+                <p class="panel-desc">Sube archivos directamente a la carpeta <code>assets/</code> de tu repositorio en GitHub Pages.</p>
+              </div>
+            </div>
+
+            <div class="upload-box">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="file-upload-input">Seleccionar archivo (PDF, PNG, JPG, WEBP — máx. 5 MB)</label>
+                <input id="file-upload-input" class="form-input" type="file" accept=".pdf,image/png,image/jpeg,image/webp" />
+              </div>
+
+              <div class="field-grid">
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label" for="file-target-role">Acción automática tras subir</label>
+                  <select id="file-target-role" class="form-input">
+                    <option value="cv">Usar como mi CV descargable (botón en Hero)</option>
+                    <option value="avatar">Usar como mi foto de perfil / avatar</option>
+                    <option value="none">Solo subir a assets/ y obtener enlace</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin:0;display:flex;align-items:flex-end;">
+                  <button id="upload-file-btn" class="btn btn-primary" type="button" style="width:100%;">
+                    Subir archivo a GitHub
+                  </button>
+                </div>
+              </div>
+
+              <div id="upload-result" class="upload-result" hidden></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../js/data.js?v=3"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>

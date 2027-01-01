@@ -74,8 +74,8 @@
             <span id="github-sync-text" class="hero-meta-item">GITHUB: @AbelDM</span>
           </div>
 
-          <h1 class="hero-title">Abel DM. Ingeniería de software, web &amp; sistemas.</h1>
-          <p class="hero-subtitle">
+          <h1 id="hero-title" class="hero-title">Abel DM. Ingeniería de software, web &amp; sistemas.</h1>
+          <p id="hero-subtitle" class="hero-subtitle">
             Desarrollador Frontend &amp; Full-Stack enfocado en construir productos rápidos y mantenibles: desde plataformas web y apps móviles hasta plugins a medida para WordPress y automatización con Python.
           </p>
 
@@ -84,7 +84,8 @@
               WhatsApp directo ↗
             </a>
             <a id="hero-projects-cta" class="btn btn-secondary" href="#proyectos">Explorar repositorios</a>
-            <a class="btn btn-ghost" href="https://www.linkedin.com/in/abeldm/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <a id="hero-cv-btn" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>Descargar CV ↗</a>
+            <a id="hero-linkedin-cta" class="btn btn-ghost" href="https://www.linkedin.com/in/abeldm/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
           </div>
 
           <div class="hero-metrics">
@@ -97,7 +98,7 @@
               <span class="metric-label">AÑOS EN GITHUB</span>
             </div>
             <div>
-              <span class="metric-value">20+</span>
+              <span id="stat-plugins" class="metric-value">20+</span>
               <span class="metric-label">PLUGINS WP</span>
             </div>
           </div>
@@ -156,11 +157,11 @@
             <div class="spec-avatar-row">
               <img id="profile-avatar" class="spec-avatar" src="https://avatars.githubusercontent.com/u/20391317?v=4" alt="Avatar de Abel DM" width="52" height="52" />
               <div>
-                <p class="spec-name">Abel DM</p>
-                <p class="spec-role">@AbelDM · Systems Engineer</p>
+                <p id="spec-name" class="spec-name">Abel DM</p>
+                <p id="spec-role" class="spec-role">@AbelDM · Systems Engineer</p>
               </div>
             </div>
-            <div class="spec-code" aria-label="Resumen técnico en formato código">
+            <div id="spec-code" class="spec-code" aria-label="Resumen técnico en formato código">
               <div class="code-line"><span class="line-no">1</span><span><span class="term-key">export const</span> developer = {</span></div>
               <div class="code-line"><span class="line-no">2</span><span>&nbsp;&nbsp;name: <span class="term-str">"Abel DM"</span>,</span></div>
               <div class="code-line"><span class="line-no">3</span><span>&nbsp;&nbsp;role: <span class="term-str">"Full-Stack &amp; Frontend Dev"</span>,</span></div>
@@ -173,14 +174,16 @@
           </div>
 
           <div class="about-content">
-            <p>
-              Soy <strong>Ingeniero de Sistemas</strong> y desarrollador radicado en Lima, Perú. Diseño y construyo soluciones de software que resuelven problemas operativos reales: arquitectura limpia, código mantenible y interfaces directas pensadas para el usuario final.
-            </p>
-            <p>
-              Mi experiencia abarca desde desarrollo <strong>Frontend con JavaScript, TypeScript y React</strong> hasta la creación de un ecosistema de más de 20 plugins personalizados para WordPress, apps móviles con <strong>Flutter/Dart</strong> y software de automatización y datos con <strong>Python, SQL y R</strong>.
-            </p>
+            <div id="about-paragraphs">
+              <p>
+                Soy <strong>Ingeniero de Sistemas</strong> y desarrollador radicado en Lima, Perú. Diseño y construyo soluciones de software que resuelven problemas operativos reales: arquitectura limpia, código mantenible y interfaces directas pensadas para el usuario final.
+              </p>
+              <p>
+                Mi experiencia abarca desde desarrollo <strong>Frontend con JavaScript, TypeScript y React</strong> hasta la creación de un ecosistema de más de 20 plugins personalizados para WordPress, apps móviles con <strong>Flutter/Dart</strong> y software de automatización y datos con <strong>Python, SQL y R</strong>.
+              </p>
+            </div>
 
-            <ul class="focus-list">
+            <ul id="focus-list" class="focus-list">
               <li class="focus-item">
                 <span class="focus-key">WEB &amp; UI</span>
                 <span class="focus-val">Interfaces responsivas, SPA en TypeScript/React y optimización de rendimiento.</span>
@@ -404,12 +407,13 @@
         <a href="https://github.com/AbelDM" target="_blank" rel="noopener noreferrer">github</a>
         <a href="https://www.linkedin.com/in/abeldm/" target="_blank" rel="noopener noreferrer">linkedin</a>
         <a href="https://wa.me/51994447715" target="_blank" rel="noopener noreferrer">whatsapp</a>
+        <a href="admin/">admin</a>
       </div>
     </div>
   </footer>
 
   <!-- Floating WhatsApp Button -->
-  <a class="whatsapp-fab" href="https://wa.me/51994447715?text=Hola%20Abel%2C%20te%20escribo%20desde%20tu%20sitio%20web." target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp al +51 994 447 715">
+  <a id="whatsapp-fab" class="whatsapp-fab" href="https://wa.me/51994447715?text=Hola%20Abel%2C%20te%20escribo%20desde%20tu%20sitio%20web." target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp al +51 994 447 715">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
     </svg>
@@ -431,7 +435,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/data.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>
