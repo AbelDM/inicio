@@ -232,8 +232,8 @@
   ],
   "customProjects": [
     {
-      "name": "INFANT Perú",
-      "language": "PHP",
+      "name": "Sitio Web de INFANT Perú",
+      "language": "PHP, Wordpress",
       "demoUrl": "https://www.infant.org.pe/",
       "url": "",
       "date": "2025-01",
