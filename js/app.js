@@ -214,28 +214,40 @@
   });
 
   /* ------------------------------------------------------------------
-     About / GitHub Stats Tabs
+     About / Services / GitHub Stats Tabs
   ------------------------------------------------------------------ */
+  function setAboutTab(target) {
+    document.querySelectorAll("[data-about-tab]").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.aboutTab === target);
+    });
+    const bioPanel = document.getElementById("about-tab-bio");
+    const srvPanel = document.getElementById("about-tab-services");
+    const statsPanel = document.getElementById("about-tab-stats");
+    if (bioPanel) bioPanel.hidden = target !== "bio";
+    if (srvPanel) srvPanel.hidden = target !== "services";
+    if (statsPanel) statsPanel.hidden = target !== "stats";
+  }
+
   document.querySelectorAll("[data-about-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.aboutTab;
-      document.querySelectorAll("[data-about-tab]").forEach((b) => {
-        b.classList.toggle("is-active", b === btn);
-      });
-      const bioPanel = document.getElementById("about-tab-bio");
-      const statsPanel = document.getElementById("about-tab-stats");
-      if (bioPanel) bioPanel.hidden = target !== "bio";
-      if (statsPanel) statsPanel.hidden = target !== "stats";
+    btn.addEventListener("click", () => setAboutTab(btn.dataset.aboutTab));
+  });
+
+  document.querySelectorAll('a[href="#servicios"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      setAboutTab("services");
+      document.getElementById("acerca")?.scrollIntoView({ behavior: "smooth" });
     });
   });
 
   /* ------------------------------------------------------------------
-     Contact Popup Modal & Media Lightbox Modal
+     Contact Popup Modal & Media / Project Detail Lightbox Modal
   ------------------------------------------------------------------ */
   const contactModal = document.getElementById("contact-modal");
   const mediaModal = document.getElementById("media-modal");
   const mediaStage = document.getElementById("media-stage");
   const mediaModalTitle = document.getElementById("media-modal-title");
+  const mediaProjectInfo = document.getElementById("media-project-info");
 
   function openContactModal() {
     if (!contactModal) return;
@@ -262,26 +274,76 @@
     return /\.pdf(\?.*)?$/i.test(String(url || ""));
   }
 
-  function openMediaModal(title, url) {
+  function openMediaModal(title, url, projectObj = null) {
     if (!mediaModal || !mediaStage) return;
     if (mediaModalTitle) mediaModalTitle.textContent = title || t("btnViewMedia");
 
     const openTabLink = document.getElementById("media-open-tab");
     if (openTabLink) {
       openTabLink.href = url || "#";
-      openTabLink.hidden = !url;
+      openTabLink.hidden = !url || Boolean(projectObj);
     }
 
-    const ytId = getYouTubeId(url);
-    if (ytId) {
-      mediaStage.innerHTML = `<iframe src="https://www.youtube.com/embed/${escapeHtml(ytId)}?autoplay=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-    } else if (isPdfFile(url)) {
-      mediaStage.innerHTML = `<iframe class="pdf-frame" src="${escapeHtml(url)}" title="${escapeHtml(title)}"></iframe>`;
-    } else if (isVideoFile(url)) {
-      mediaStage.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
+    if (url && url.trim()) {
+      mediaStage.hidden = false;
+      const ytId = getYouTubeId(url);
+      if (ytId) {
+        mediaStage.innerHTML = `<iframe src="https://www.youtube.com/embed/${escapeHtml(ytId)}?autoplay=1" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      } else if (isPdfFile(url)) {
+        mediaStage.innerHTML = `<iframe class="pdf-frame" src="${escapeHtml(url)}" title="${escapeHtml(title)}"></iframe>`;
+      } else if (isVideoFile(url)) {
+        mediaStage.innerHTML = `<video src="${escapeHtml(url)}" controls autoplay playsinline></video>`;
+      } else {
+        mediaStage.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(title)}" />`;
+      }
     } else {
-      mediaStage.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(title)}" />`;
+      mediaStage.hidden = true;
+      mediaStage.innerHTML = "";
     }
+
+    if (mediaProjectInfo) {
+      if (projectObj) {
+        const lang = projectObj.language || "Código";
+        const color = LANG_COLORS[projectObj.language] || "#64748b";
+        const desc =
+          projectObj.description && projectObj.description.trim()
+            ? projectObj.description
+            : "Proyecto desarrollado por Abel DM.";
+        const hasDemo = projectObj.homepage && projectObj.homepage.startsWith("http");
+        const hasCode = projectObj.html_url && projectObj.html_url.startsWith("http");
+        const waNum = DATA.profile?.whatsappNumber || "51994447715";
+        const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(`Hola Abel, vi tu proyecto "${projectObj.name}" y me gustaría saber más.`)}`;
+
+        mediaProjectInfo.hidden = false;
+        mediaProjectInfo.innerHTML = `
+          <div class="modal-project-meta">
+            <span class="project-lang">
+              <span class="lang-dot" style="background-color:${color}"></span>
+              ${escapeHtml(lang)}
+            </span>
+            ${projectObj.updated_at ? `<span>· ${escapeHtml(formatDateShort(projectObj.updated_at))}</span>` : ""}
+          </div>
+          <p class="modal-project-desc">${escapeHtml(desc)}</p>
+          <div class="modal-project-actions">
+            ${
+              hasDemo
+                ? `<a class="btn btn-primary" href="${escapeHtml(projectObj.homepage)}" target="_blank" rel="noopener noreferrer">Ver Demo ↗</a>`
+                : ""
+            }
+            ${
+              hasCode
+                ? `<a class="btn btn-outline-primary" href="${escapeHtml(projectObj.html_url)}" target="_blank" rel="noopener noreferrer">Ver en GitHub ↗</a>`
+                : ""
+            }
+            <a class="btn btn-whatsapp" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp ↗</a>
+          </div>
+        `;
+      } else {
+        mediaProjectInfo.hidden = true;
+        mediaProjectInfo.innerHTML = "";
+      }
+    }
+
     mediaModal.hidden = false;
   }
 
@@ -289,6 +351,10 @@
     if (!mediaModal) return;
     mediaModal.hidden = true;
     if (mediaStage) mediaStage.innerHTML = "";
+    if (mediaProjectInfo) {
+      mediaProjectInfo.hidden = true;
+      mediaProjectInfo.innerHTML = "";
+    }
   }
 
   document.querySelectorAll("[data-open-contact]").forEach((el) => {
@@ -753,7 +819,7 @@
     return list;
   }
 
-  function buildMediaThumb(repo) {
+  function buildMediaThumb(repo, idx) {
     const media = (repo.mediaUrl || "").trim();
     if (!media) return "";
 
@@ -770,7 +836,7 @@
       : "";
 
     return `
-      <button class="project-thumb" type="button" data-media-url="${escapeHtml(media)}" data-media-title="${escapeHtml(repo.name)}" aria-label="${escapeHtml(t("btnViewMedia"))}: ${escapeHtml(repo.name)}">
+      <button class="project-thumb" type="button" data-open-project="${idx}" aria-label="${escapeHtml(t("btnViewMedia"))}: ${escapeHtml(repo.name)}">
         ${thumbImg}
         ${playOverlay}
       </button>`;
@@ -799,7 +865,7 @@
     }
 
     grid.innerHTML = visible
-      .map((repo) => {
+      .map((repo, idx) => {
         const lang = repo.language || "Código";
         const color = LANG_COLORS[repo.language] || "#64748b";
         const desc =
@@ -808,15 +874,14 @@
             : "Repositorio público desarrollado por Abel DM en GitHub.";
         const hasDemo = repo.homepage && repo.homepage.startsWith("http");
         const hasCode = repo.html_url && repo.html_url.startsWith("http");
-        const hasMedia = Boolean(repo.mediaUrl && repo.mediaUrl.trim());
         const displayName = escapeHtml(repo.name).replace(/_/g, "_&#8203;");
 
         return `
         <article class="project-card">
           <div>
-            ${buildMediaThumb(repo)}
+            ${buildMediaThumb(repo, idx)}
             <div class="project-top">
-              <h3 class="project-name">${displayName}</h3>
+              <button class="project-name-btn" type="button" data-open-project="${idx}">${displayName}</button>
               <span class="project-date">${escapeHtml(formatDateShort(repo.updated_at))}</span>
             </div>
             <p class="project-desc">${escapeHtml(desc)}</p>
@@ -827,11 +892,7 @@
               ${escapeHtml(lang)}
             </span>
             <div class="project-links">
-              ${
-                hasMedia
-                  ? `<button class="project-link" type="button" data-media-url="${escapeHtml(repo.mediaUrl)}" data-media-title="${escapeHtml(repo.name)}">${escapeHtml(t("btnViewMedia"))}</button>`
-                  : ""
-              }
+              <button class="project-link" type="button" data-open-project="${idx}">${escapeHtml(t("btnViewMedia"))}</button>
               ${hasDemo ? `<a class="project-link" href="${escapeHtml(repo.homepage)}" target="_blank" rel="noopener noreferrer">Demo ↗</a>` : ""}
               ${hasCode ? `<a class="project-link" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>` : ""}
             </div>
@@ -840,9 +901,10 @@
       })
       .join("");
 
-    grid.querySelectorAll("[data-media-url]").forEach((btn) => {
+    grid.querySelectorAll("[data-open-project]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        openMediaModal(btn.dataset.mediaTitle, btn.dataset.mediaUrl);
+        const repo = visible[Number(btn.dataset.openProject)];
+        if (repo) openMediaModal(repo.name, repo.mediaUrl || "", repo);
       });
     });
   }

@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=10" />
+  <link rel="stylesheet" href="css/styles.css?v=11" />
 </head>
 <body>
   <!-- Clean LinkedIn-Style Top Navigation -->
@@ -261,6 +261,7 @@
               </div>
               <div class="card-tabs" role="tablist" aria-label="Vistas de Acerca de">
                 <button class="card-tab-btn is-active" type="button" data-about-tab="bio" data-i18n="tabAbout">Sobre mí</button>
+                <button class="card-tab-btn" type="button" data-about-tab="services" data-i18n="navServices">Servicios</button>
                 <button class="card-tab-btn" type="button" data-about-tab="stats" data-i18n="tabStats">Estadísticas GitHub</button>
               </div>
             </div>
@@ -269,6 +270,12 @@
             <div id="about-tab-bio">
               <div id="about-paragraphs" class="about-text"></div>
               <div id="focus-list" class="focus-strip"></div>
+            </div>
+
+            <!-- Tab Panel: Servicios -->
+            <div id="about-tab-services" hidden>
+              <p class="card-subtitle" style="margin-bottom:0.9rem;" data-i18n="servicesSub">Soluciones tecnológicas que ofrezco a empresas, emprendedores y equipos.</p>
+              <div id="services-grid" class="services-grid"></div>
             </div>
 
             <!-- Tab Panel: GitHub Stats (AbelDM/AbelDM) -->
@@ -293,25 +300,6 @@
                 </a>
               </div>
             </div>
-          </div>
-        </section>
-
-        <!-- 2b. Servicios -->
-        <section id="servicios" class="li-card">
-          <div class="card-body">
-            <div class="card-header">
-              <div class="card-title-wrap">
-                <span class="section-icon" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                </span>
-                <div>
-                  <h2 class="card-title" data-i18n="servicesTitle">Servicios</h2>
-                  <p class="card-subtitle" data-i18n="servicesSub">Soluciones tecnológicas que ofrezco a empresas, emprendedores y equipos.</p>
-                </div>
-              </div>
-            </div>
-
-            <div id="services-grid" class="services-grid"></div>
           </div>
         </section>
 
@@ -572,6 +560,7 @@
       </div>
       <div class="modal-body">
         <div id="media-stage" class="media-stage"></div>
+        <div id="media-project-info" class="modal-project-info" hidden></div>
       </div>
     </div>
   </div>
@@ -595,8 +584,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/i18n.js?v=10"></script>
-  <script src="js/data.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/i18n.js?v=11"></script>
+  <script src="js/data.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>
