@@ -12,7 +12,7 @@
     "linkedinUrl": "https://www.linkedin.com/in/abeldm/",
     "githubUrl": "https://github.com/AbelDM",
     "avatarUrl": "https://avatars.githubusercontent.com/u/20391317?v=4",
-    "bannerUrl": "",
+    "bannerUrl": "assets/68747470733a2f2f626c6f676765722e676f6f676c6575736572636f6e74656e742e636f6d2f696d672f622f523239765a32786c2f415676587345696c5579572d3865496d527a33483634674541442d4b5f336e5066703335746a574e49794556357a414f6c33733943.png",
     "cvUrl": "assets/CV-ESP-ENG-SYSTEM-ENGINEER-FRONTEND---ABELDM.pdf",
     "openToWork": true,
     "publicRepos": 56,
@@ -44,7 +44,14 @@
       "organization": "Proyectos Independientes · Ecosistema WordPress",
       "period": "2025 — Presente",
       "description": "Diseño y desarrollo de más de 20 plugins personalizados para WordPress en PHP y JavaScript, abarcando chatbots con IA (ChatIA-Pro), SEO técnico (ADM-SEO), sistemas de reservas (PickAdateWP), bibliotecas digitales (Biblioteca INFANT), portales de empleo y herramientas de productividad.",
-      "tags": ["PHP", "WordPress", "JavaScript", "SEO", "REST API", "IA"]
+      "tags": [
+        "PHP",
+        "WordPress",
+        "JavaScript",
+        "SEO",
+        "REST API",
+        "IA"
+      ]
     },
     {
       "tag": "tag: v2023",
@@ -52,7 +59,14 @@
       "organization": "Desarrollo de Software a Medida",
       "period": "2023 — Presente",
       "description": "Construcción de aplicaciones web, móviles multiplataforma y de escritorio orientadas a gestión operativa: control de almacenes agrícolas en Flutter/Dart (AgroAlmacen-Pro), apps educativas (MiPromo), generación de reportes en Python (ReportFlow) y sistemas de gestión comercial.",
-      "tags": ["TypeScript", "React", "Flutter / Dart", "Python", "Django", "PostgreSQL"]
+      "tags": [
+        "TypeScript",
+        "React",
+        "Flutter / Dart",
+        "Python",
+        "Django",
+        "PostgreSQL"
+      ]
     },
     {
       "tag": "tag: v2021",
@@ -60,7 +74,14 @@
       "organization": "Desarrollo Web & Analítica de Datos",
       "period": "2021 — 2024",
       "description": "Implementación de interfaces web responsivas con JavaScript, TypeScript, HTML5 y CSS3, colaborando en equipos multidisciplinarios para resolver problemas complejos y apoyar procesos de análisis de datos con Python, R y bases de datos SQL.",
-      "tags": ["JavaScript", "TypeScript", "HTML5 / CSS3", "Python", "R", "SQL"]
+      "tags": [
+        "JavaScript",
+        "TypeScript",
+        "HTML5 / CSS3",
+        "Python",
+        "R",
+        "SQL"
+      ]
     }
   ],
   "education": [
@@ -118,23 +139,62 @@
   "skills": [
     {
       "category": "Frontend & UI",
-      "items": ["JavaScript", "TypeScript", "React", "HTML5", "CSS3", "Bootstrap", "jQuery"]
+      "items": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "HTML5",
+        "CSS3",
+        "Bootstrap",
+        "jQuery"
+      ]
     },
     {
       "category": "Backend & APIs",
-      "items": ["Python", "PHP", "Node.js", "Java", "Django", "Django REST", "Flask", "Laravel", "R"]
+      "items": [
+        "Python",
+        "PHP",
+        "Node.js",
+        "Java",
+        "Django",
+        "Django REST",
+        "Flask",
+        "Laravel",
+        "R"
+      ]
     },
     {
       "category": "Móvil, CMS & Escritorio",
-      "items": ["WordPress Plugins", "Flutter / Dart", "Python Desktop", "SEO Técnico"]
+      "items": [
+        "WordPress Plugins",
+        "Flutter / Dart",
+        "Python Desktop",
+        "SEO Técnico"
+      ]
     },
     {
       "category": "Bases de Datos",
-      "items": ["PostgreSQL", "MySQL", "SQL Server", "Oracle", "SQLite", "MongoDB"]
+      "items": [
+        "PostgreSQL",
+        "MySQL",
+        "SQL Server",
+        "Oracle",
+        "SQLite",
+        "MongoDB"
+      ]
     },
     {
       "category": "DevOps & Herramientas",
-      "items": ["Git & GitHub", "Docker", "Linux / Ubuntu", "Jira", "Trello", "Bitbucket", "Sentry", "Arduino"]
+      "items": [
+        "Git & GitHub",
+        "Docker",
+        "Linux / Ubuntu",
+        "Jira",
+        "Trello",
+        "Bitbucket",
+        "Sentry",
+        "Arduino"
+      ]
     }
   ],
   "featuredRepoNames": [
