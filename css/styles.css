@@ -1801,6 +1801,19 @@ button {
   margin-top: 0.85rem;
 }
 
+.btn-coffee {
+  width: 100%;
+  margin-top: 0.55rem;
+  background-color: #ffdd00;
+  color: #111827;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.btn-coffee:hover {
+  background-color: #facc15;
+  color: #111827;
+}
+
 /* Compact Language Dropdown */
 .lang-dropdown {
   position: relative;

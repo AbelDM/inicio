@@ -321,7 +321,7 @@
               <span class="lang-dot" style="background-color:${color}"></span>
               ${escapeHtml(lang)}
             </span>
-            ${projectObj.updated_at ? `<span>· ${escapeHtml(formatDateShort(projectObj.updated_at))}</span>` : ""}
+            ${projectObj.updated_at ? `<span>· ${escapeHtml(formatDateShort(projectObj.updated_at, projectObj.isCustom))}</span>` : ""}
           </div>
           <p class="modal-project-desc">${escapeHtml(desc)}</p>
           <div class="modal-project-actions">
@@ -752,10 +752,24 @@
   /* ------------------------------------------------------------------
      Projects (Custom + Live GitHub Repos + Image/Video Lightbox)
   ------------------------------------------------------------------ */
-  function formatDateShort(isoString) {
+  function formatDateShort(isoString, isCustom = false) {
     if (!isoString) return "";
-    const date = new Date(isoString);
-    if (Number.isNaN(date.getTime())) return isoString;
+    const trimmed = String(isoString).trim();
+    if (/^\d{2}\/\d{2}\/\d{2}$/.test(trimmed)) return trimmed;
+
+    if (isCustom) {
+      const isoMatch = trimmed.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
+      if (isoMatch) {
+        const yy = isoMatch[1].slice(-2);
+        const mm = isoMatch[2];
+        const dd = isoMatch[3] || "01";
+        return `${dd}/${mm}/${yy}`;
+      }
+      return trimmed;
+    }
+
+    const date = new Date(trimmed);
+    if (Number.isNaN(date.getTime())) return trimmed;
     const localeMap = { es: "es-PE", en: "en-US", pt: "pt-BR", it: "it-IT" };
     return date.toLocaleDateString(localeMap[currentLang] || "es-PE", { month: "short", year: "numeric" });
   }
@@ -882,7 +896,7 @@
             ${buildMediaThumb(repo, idx)}
             <div class="project-top">
               <button class="project-name-btn" type="button" data-open-project="${idx}">${displayName}</button>
-              <span class="project-date">${escapeHtml(formatDateShort(repo.updated_at))}</span>
+              <span class="project-date">${escapeHtml(formatDateShort(repo.updated_at, repo.isCustom))}</span>
             </div>
             <p class="project-desc">${escapeHtml(desc)}</p>
           </div>

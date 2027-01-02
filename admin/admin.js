@@ -394,8 +394,8 @@
             <input class="form-input" data-pfield="url" value="${escapeAttr(proj.url)}" placeholder="https://github.com/..." />
           </div>
           <div class="form-group">
-            <label class="form-label">Fecha (YYYY-MM)</label>
-            <input class="form-input mono" data-pfield="date" value="${escapeAttr(proj.date)}" placeholder="2027-01" />
+            <label class="form-label">Fecha (dd/mm/yy)</label>
+            <input class="form-input mono" data-pfield="date" value="${escapeAttr(proj.date)}" placeholder="01/01/27" />
           </div>
           <div class="form-group field-full">
             <label class="form-label">Imagen o Video del proyecto (URL, YouTube o subir archivo)</label>
@@ -902,12 +902,16 @@
   });
 
   document.getElementById("add-project-btn")?.addEventListener("click", () => {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, "0");
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const yy = String(now.getFullYear()).slice(-2);
     state.customProjects.unshift({
       name: "",
       language: "Web",
       demoUrl: "",
       url: "",
-      date: new Date().toISOString().slice(0, 7),
+      date: `${dd}/${mm}/${yy}`,
       description: ""
     });
     markDirty(true);
